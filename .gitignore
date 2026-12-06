@@ -1,0 +1,46 @@
+# Dependencies & build caches (reinstalled via bash 00-setup/setup.sh)
+node_modules/
+00-setup/engine/node_modules/
+00-setup/engine/.remotion/
+00-setup/engine/build/
+00-setup/engine/dist/
+00-setup/engine/out/
+00-setup/engine/scripts/_qa_probe_*.cjs
+
+# Machine-specific setup state
+00-setup/SETUP-OK
+ENV-REPORT.md
+
+# Generated style textures, SFX, and per-video public assets (rebuilt locally)
+00-setup/engine/public/*
+!00-setup/engine/public/.keep
+
+# User-supplied illustrations (keep historical basemaps in 01-assets/maps/ so they work offline)
+01-assets/maps/.keep
+01-assets/illustrations/*
+!01-assets/illustrations/.keep
+
+# Keep your own video projects, scripts, research, voiceovers, ledgers, and Remotion video builds private
+02-videos/*/
+02-videos/STATUS.md
+02-videos/_ledger-*.md
+!02-videos/_example-ww2/
+!02-videos/_example-science-demo/
+00-setup/engine/src/videos/*
+!00-setup/engine/src/videos/science-demo/
+
+# Final exports, render chunks, and selftest renders
+99-exports/*
+!99-exports/.keep
+**/.chunks/
+**/.chunks_*/
+
+# Python, Node, OS & editor temp files
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

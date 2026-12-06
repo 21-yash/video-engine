@@ -1,0 +1,16 @@
+{
+  "fps": 30,
+  "duration": 12.0,
+  "ev": {
+    "hook": { "kind": "badge", "t": 0.2 },
+    "sun_min": { "kind": "roll", "t": 0.6, "t2": 1.6, "from": 0, "to": 8, "ticks": 8 },
+    "formula": { "kind": "formula", "t": 8.0 },
+    "myth": { "kind": "myth", "t": 9.1 },
+    "fact": { "kind": "fact", "t": 10.1 }
+  },
+  "sfx": [
+    { "t": 0.0, "name": "hum", "gain": -31, "loop": true },
+    { "t": 3.45, "name": "whoosh", "gain": -14 },
+    { "t": 7.55, "name": "warp", "gain": -12 }
+  ]
+}
