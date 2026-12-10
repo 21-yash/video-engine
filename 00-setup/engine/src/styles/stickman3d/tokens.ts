@@ -427,7 +427,17 @@ export type PropInShot = {
     | "first-class-seat"
     | "blueprint"
     | "mars-probe"
-    | "siren-beacon";
+    | "siren-beacon"
+    | "harrier-jet"
+    | "soda-pack"
+    | "bike-rack"
+    | "check-slip"
+    | "catalog-book"
+    | "buffet-counter"
+    | "noodle-bowl"
+    | "security-arch"
+    | "calendar-flip"
+    | "logbook-stack";
   pos: [number, number, number];
   rot?: [number, number, number];
   scale?: number;

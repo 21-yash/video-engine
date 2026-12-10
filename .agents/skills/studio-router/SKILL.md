@@ -1,32 +1,30 @@
 ---
 name: studio-router
-description: Root router for the unified multi-style video studio. Handles Stage 0 style selection (documentary-videos-studio vs science-explainer-studio vs story-diorama-studio vs stickman-3d-studio), shared 16:9 & 9:16 format rules, Stage 7 YouTube/Reel publishing kit, and adding future animation styles.
+description: Root router for the unified multi-style video studio. Handles Stage 0 style selection (documentary-videos-studio vs science-explainer-studio vs stickman-3d-studio vs blocky-story-studio vs papercraft-studio vs toon-world-studio), shared 16:9 & 9:16 format rules, Stage 7 YouTube/Reel publishing kit, and adding future animation styles.
 ---
 # Studio Router
 
 ## 1. Stage 0: Selecting Style
 When a new session starts:
-1. Check if the user already specified a style (`documentary`, `dossier`, `science`, `diorama`, `story`, etc.).
+1. Check if the user already specified a style (`documentary`, `dossier`, `science`, `stickman3d`, `blocky`, `papercraft`, `toonworld`, etc.).
 2. If not specified, ask the user once to choose:
    - `1) documentary-videos-studio` — Dark archival desk, prints, typewriter labels, red pen/strings, historical maps *(credited to Dossier)*. Supports 16:9 Long-form & 9:16 Shorts/Reels.
    - `2) science-explainer-studio` — Kurzgesagt-inspired flat geometric science explainers (100% procedural). Supports 16:9 Long-form & 9:16 Shorts/Reels.
-   - `3) story-diorama-studio` — 2.5D cinematic stick-character dioramas with bold ink outlines, dual-tone lighting shafts, rack-focus camera pulls, and in-world prop storytelling (100% procedural). Supports 16:9 Long-form & 9:16 Shorts/Reels.
-   - `4) stickman-3d-studio` — Flat 2D ink stickmen inside fully 3D hand-painted Three.js worlds with volumetric god-rays, practical rim lights, real cutout shadows, and selective hero outlines (100% procedural). Supports 16:9 Long-form & 9:16 Shorts/Reels.
-3. Once chosen, load ONLY that style's skills (`dossier-*`, `science-*`, `diorama-*`, or `stickman3d-*`) and its ledger (`02-videos/_ledger-dossier.md`, `02-videos/_ledger-science.md`, `02-videos/_ledger-diorama.md`, or `02-videos/_ledger-stickman3d.md`). Keep styles, SFX, textures, and ledgers strictly separated.
+   - `3) stickman-3d-studio` — Flat 2D ink stickmen inside fully 3D hand-painted Three.js worlds with volumetric god-rays, practical rim lights, real cutout shadows, and selective hero outlines (100% procedural). Supports 16:9 Long-form & 9:16 Shorts/Reels.
+   - `4) blocky-story-studio` — Soft-lit Three.js rounded-cube toy-world avatars with knit fabric micro-normals, instant face decal swaps, SSAO/DOF, and fast "In this world…" twist storytelling (100% procedural). Supports 16:9 Long-form & 9:16 Shorts/Reels.
+   - `5) papercraft-studio` — Handcrafted pop-up cardstock worlds *(inspired by `xikhar/papercraft`)* with thin cut edges, slotted crosses, folded buildings, world-tinted PCSS shadows, tilt-shift macro lens, warm paper foley, and optional reference/cutout sheets. Supports 16:9 Long-form & 9:16 Shorts/Reels.
+   - `6) toon-world-studio` — Our original 2D cutout characters & rich architectural 3D worlds/props powered by the `animated-shorts-kit` R3F/EffectComposer look (`patchToon`, `AOPass`, `InkPass`, `LensBlur`, `faceLight`) and word-synced subject-fitted camera travel. Supports 16:9 Long-form & 9:16 Shorts/Reels.
+3. Once chosen, load ONLY that style's skills (`dossier-*`, `science-*`, `stickman3d-*`, `blocky-*`, `papercraft-*`, or `toonworld-*`) and its ledger (`02-videos/_ledger-dossier.md`, `02-videos/_ledger-science.md`, `02-videos/_ledger-stickman3d.md`, `02-videos/_ledger-blocky.md`, `02-videos/_ledger-papercraft.md`, or `02-videos/_ledger-toonworld.md`). Keep styles, SFX, textures, and ledgers strictly separated.
 
 ## 2. Shared Format Support (Both Styles)
 - **16:9 Long-form (`1920x1080`, 30 fps)**: 2-20 min. No full subtitles — use style-native callouts only.
-- **9:16 Vertical Short / Reel (`1080x1920`, 30 fps)**: 30-90 s. Keep visuals centered in upper-middle safe zone (`y` offset upward, bottom 360px and right 130px clear of platform UI) and render the style's phrase-grouped word-by-word captions (`DossierShortCaptions`, `ShortCaptions`, `DioramaShortCaptions`, or `Stickman3DCaptions`) from `words.json`.
+- **9:16 Vertical Short / Reel (`1080x1920`, 30 fps)**: 30-90 s. Keep visuals centered in upper-middle safe zone (`y` offset upward, bottom 360px and right 130px clear of platform UI) and render the style's phrase-grouped word-by-word captions (`DossierShortCaptions`, `ShortCaptions`, `Stickman3DCaptions`, `BlockyCaptions`, `PapercraftCaptions`, or `ToonWorldCaptions`) from `words.json`.
 
-## 3. Stage 7 Mandatory YouTube & Reel Publishing Kit (`99-exports/<style>/<slug>/<slug>-publish.md`)
-Every finished build MUST write `99-exports/<style>/<slug>/<slug>-publish.md` (alongside `<slug>.mp4`, `<slug>-voiceover-trimmed.mp3`, and `<slug>-credits.txt` inside `99-exports/<style>/<slug>/`, where `<style>` is `dossier`, `science`, `diorama`, or `stickman3d`) and present it in the final reply:
-- **3 Title Options** (< 65 chars, curiosity + search clarity)
-- **Description** (2-line hook, concise summary, factual/credit links, CTA)
-- **Chapters / Timestamps** (`00:00 ...` for 16:9; optional beat list for 9:16)
-- **Hashtags** (3-5 focused tags; include `#Shorts` `#Reels` for 9:16)
-- **YouTube Tags / Keywords** (comma-separated)
-- **Pinned Comment** (1 engaging question)
-- **Thumbnail / Reel Cover Text** (2-4 words + visual still suggestion)
+## 3. Stage 7 Mandatory Thumbnail & YouTube/Instagram Publishing Kit (`99-exports/<style>/<slug>/`)
+Every finished build MUST render `<slug>-thumbnail.jpg` from the **same style engine** (a dedicated `<PascalSlug>Thumb` composition: `1280×720` or `1920×1080` for 16:9; `1080×1920` center `1:1`/`4:5` grid-safe for 9:16, eye-catchy cover typography + hero focal visual) and write `<slug>-publish.md` (alongside `<slug>.mp4`, `<slug>-voiceover-trimmed.mp3`, and `<slug>-credits.txt`) using **plain copy-paste text only in all copyable fields (zero `*`, `` ` ``, or `\$` formatting in titles, descriptions, timestamps, hashtags, tags, captions, or pinned comments)** and present it in the final reply:
+- **YouTube:** 3 Title Options (< 65 chars), Description (2-line hook, summary, credits, CTA), Chapters/Timestamps, 3–5 Hashtags, and comma-separated SEO Tags.
+- **Instagram Reels:** Hook-first Reel Caption (engaging summary + save/share CTA), 5–8 focused Hashtags (`#Reels` etc.), and Cover note referencing `<slug>-thumbnail.jpg`.
+- **Shared:** Pinned Comment (1 engaging question) and Thumbnail / Reel Cover Concept.
 
 ## 4. Adding a New Style in the Future
 To add a 3rd style (e.g. `whiteboard`, `3d-isometric`, `anime`):

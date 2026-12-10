@@ -26,16 +26,19 @@ if [ ! -e "$E/node_modules" ]; then
 fi
 [ -e "$E/node_modules" ] && echo "ok node_modules" || fail=1
 
-say "4/7 style textures + SFX libraries (dossier, science & diorama, strictly separated)"
+say "4/7 style textures + SFX libraries (strictly separated)"
 if [ -n "$PY" ]; then
   "$PY" "$S/tools/dossier/make_textures.py" "$E/public/dossier" --seed 3 || fail=1
   "$PY" "$S/tools/dossier/make_sfx_dossier.py" "$E/public/dossier/sfx" | tail -1 || fail=1
   "$PY" "$S/tools/science/make_textures.py" "$E/public/science" --seed 7 --theme cosmos || fail=1
   "$PY" "$S/tools/science/make_sfx_science.py" "$E/public/science/sfx" | tail -1 || fail=1
-  "$PY" "$S/tools/diorama/make_textures.py" "$E/public/diorama" --seed 11 || fail=1
-  "$PY" "$S/tools/diorama/make_sfx_diorama.py" "$E/public/diorama/sfx" | tail -1 || fail=1
   "$PY" "$S/tools/stickman3d/make_textures.py" "$E/public/stickman3d" --seed 21 || fail=1
   "$PY" "$S/tools/stickman3d/make_sfx_stickman3d.py" "$E/public/stickman3d/sfx" | tail -1 || fail=1
+  "$PY" "$S/tools/blocky/make_textures.py" "$E/public/blocky" --seed 31 || fail=1
+  "$PY" "$S/tools/blocky/make_sfx_blocky.py" "$E/public/blocky/sfx" | tail -1 || fail=1
+  "$PY" "$S/tools/papercraft/make_textures.py" "$E/public/papercraft" --seed 41 || fail=1
+  "$PY" "$S/tools/papercraft/make_sfx_papercraft.py" "$E/public/papercraft/sfx" | tail -1 || fail=1
+  "$PY" "$S/tools/toonworld/make_sfx_toonworld.py" "$E/public/toonworld/sfx" | tail -1 || fail=1
 fi
 
 say "5/7 environment report"
@@ -50,10 +53,12 @@ cd "$E"
 npx tsc -p . || fail=1
 npx remotion still SelfTestDossier "$ROOT/99-exports/_selftest/selftest-dossier.jpg" --frame=90 --log=error && echo "still -> 99-exports/_selftest/selftest-dossier.jpg" || fail=1
 npx remotion still SelfTestScience "$ROOT/99-exports/_selftest/selftest-science.jpg" --frame=75 --log=error && echo "still -> 99-exports/_selftest/selftest-science.jpg" || fail=1
-npx remotion still SelfTestDiorama "$ROOT/99-exports/_selftest/selftest-diorama.jpg" --frame=15 --log=error && echo "still -> 99-exports/_selftest/selftest-diorama.jpg" || fail=1
-npx remotion still SelfTestDioramaShort "$ROOT/99-exports/_selftest/selftest-diorama-short.jpg" --frame=105 --log=error && echo "still -> 99-exports/_selftest/selftest-diorama-short.jpg" || fail=1
 npx remotion still SelfTestStickman3D "$ROOT/99-exports/_selftest/selftest-stickman3d.jpg" --frame=30 --log=error && echo "still -> 99-exports/_selftest/selftest-stickman3d.jpg" || fail=1
 npx remotion still SelfTestStickman3DShort "$ROOT/99-exports/_selftest/selftest-stickman3d-short.jpg" --frame=110 --log=error && echo "still -> 99-exports/_selftest/selftest-stickman3d-short.jpg" || fail=1
+npx remotion still SelfTestBlocky "$ROOT/99-exports/_selftest/selftest-blocky.jpg" --frame=15 --log=error && echo "still -> 99-exports/_selftest/selftest-blocky.jpg" || fail=1
+npx remotion still SelfTestBlockyShort "$ROOT/99-exports/_selftest/selftest-blocky-short.jpg" --frame=72 --log=error && echo "still -> 99-exports/_selftest/selftest-blocky-short.jpg" || fail=1
+npx remotion still SelfTestPapercraft "$ROOT/99-exports/_selftest/selftest-papercraft.jpg" --frame=75 --log=error && echo "still -> 99-exports/_selftest/selftest-papercraft.jpg" || fail=1
+npx remotion still SelfTestPapercraftShort "$ROOT/99-exports/_selftest/selftest-papercraft-short.jpg" --frame=75 --log=error && echo "still -> 99-exports/_selftest/selftest-papercraft-short.jpg" || fail=1
 t0=$(date +%s); npx remotion render SelfTestScience "$ROOT/99-exports/_selftest/selftest.mp4" --frames=0-59 --concurrency=2 --log=error || fail=1; t1=$(date +%s)
 if [ -n "$PY" ]; then
   SPF=$("$PY" -c "print(round(max(0.01, ($t1-$t0))/60,3))")

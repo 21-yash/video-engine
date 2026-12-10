@@ -13,6 +13,7 @@ ENV-REPORT.md
 
 # Generated style textures, SFX, and per-video public assets (rebuilt locally)
 00-setup/engine/public/*
+00-setup/references
 !00-setup/engine/public/.keep
 
 # User-supplied illustrations (keep historical basemaps in 01-assets/maps/ so they work offline)

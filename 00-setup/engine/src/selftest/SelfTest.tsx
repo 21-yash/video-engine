@@ -37,28 +37,6 @@ import {
   WaveSim,
 } from "../styles/science/kit";
 import {
-  AlarmButton,
-  AtmosphereOverlay,
-  BreakerPanel,
-  DepthPlane,
-  DeskProp,
-  DioramaCam,
-  DioramaCharacter,
-  DioramaGate,
-  DioramaShortCaptions,
-  Doorway,
-  GlintSpark,
-  K as DioramaK,
-  LightShaft,
-  PerspectiveRoom,
-  PracticalGlow,
-  SceneBeat,
-  WallCalendar,
-  WallClock,
-  WallSconce,
-  WordTiming as DioramaWordTiming,
-} from "../styles/diorama/kit";
-import {
   FilmSpec,
   Stickman3DCaptions,
   Stickman3DGate,
@@ -66,6 +44,21 @@ import {
   T as S3T,
   WordTiming as S3WordTiming,
 } from "../styles/stickman3d/kit";
+import {
+  BlockyCaptions,
+  BlockyFilmSpec,
+  BlockyGate,
+  BlockyStage,
+  WordTiming as BlockyWordTiming,
+} from "../styles/blocky/kit";
+import {
+  PapercraftCaptions,
+  PapercraftCardOverlay,
+  PapercraftFilmSpec,
+  PapercraftGate,
+  PapercraftStage,
+  WordTiming as PapercraftWordTiming,
+} from "../styles/papercraft/kit";
 
 const DOSSIER_CAM: DK[] = [
   { t: 0, x: 960, y: 540, z: 1 },
@@ -167,117 +160,6 @@ export const SelfTestScience: React.FC = () => (
     </ScienceGate>
     <WarpFlash t={2.05} dur={0.35} />
     <ScienceShortCaptions words={[]} />
-  </AbsoluteFill>
-);
-
-const DIORAMA_CAM_WIDE: DioramaK[] = [
-  { t: 0, x: 960, y: 540, z: 1, focus: 1.0 },
-  { t: 1.2, x: 960, y: 540, z: 1.04, focus: 0.5 },
-  { t: 2.2, x: 960, y: 540, z: 1.08, focus: 0.5 },
-  { t: 2.7, x: 960, y: 540, z: 1.0, focus: 0.5 },
-  { t: 5.0, x: 960, y: 540, z: 1.08, focus: 0.5 },
-];
-
-export const SelfTestDiorama: React.FC = () => (
-  <AbsoluteFill style={{ background: "#081747" }}>
-    <DioramaGate shakes={[0.9]}>
-      <DioramaCam keys={DIORAMA_CAM_WIDE}>
-        <SceneBeat a={0} b={2.4} fadeIn={0} fadeOut={0.3}>
-          <DepthPlane depth={0.5}>
-            <PerspectiveRoom w={1920} h={1080} mood="warmStudy" wallPattern="wood" cornerX={1180} ceilingH={220} floorY={780} />
-            <PracticalGlow x={960} y={360} r={440} color="#ffb347" intensity={0.45} />
-            <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-              <DioramaCharacter x={960} y={560} scale={1.5} suit shirtColor="#1b2845" tieColor="#e0312d" hairStyle="slick" hairColor="#94a3b8" mood="evilGrin" pose="sit" />
-            </svg>
-            <GlintSpark x={1060} y={540} t={1.3} size={54} />
-          </DepthPlane>
-          <DepthPlane depth={1.0}>
-            <AlarmButton x={960} y={840} label="FIRE" sub="EMPLOYEE" pressAt={0.9} scale={1.25} />
-          </DepthPlane>
-        </SceneBeat>
-
-        <SceneBeat a={2.2} b={5.0} fadeIn={0.35} fadeOut={0}>
-          <DepthPlane depth={0.5}>
-            <PerspectiveRoom w={1920} h={1080} mood="isolationRoom" wallPattern="brick" cornerX={1140} ceilingH={210} floorY={760} />
-            <LightShaft x={180} y={240} angle={18} width={300} length={1600} />
-            <Doorway x={240} y={280} w={250} h={490} open={0.45} signText="CAREER DEVELOPMENT" signSub="ROOM" />
-            <WallClock x={960} y={290} r={62} speed={2} />
-            <WallCalendar x={1360} y={360} month="NOV" dayName="FRI" dayNum={18} />
-            <DeskProp x={720} y={620} w={460} h={210} emptyTaped trayLabel="TO DO" cobweb />
-            <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-              <DioramaCharacter x={1520} y={620} scale={1.35} shirtColor="#3b92d8" tieColor="#1e4b8f" badge mood="stressed" pose="stand" sweat />
-            </svg>
-          </DepthPlane>
-        </SceneBeat>
-      </DioramaCam>
-    </DioramaGate>
-    <AtmosphereOverlay vignette={0.42} />
-  </AbsoluteFill>
-);
-
-const SAMPLE_DIORAMA_WORDS: DioramaWordTiming[] = [
-  { word: "Your", start: 0.1, end: 0.45 },
-  { word: "new", start: 0.45, end: 0.8 },
-  { word: "job", start: 0.8, end: 1.3 },
-  { word: "is", start: 1.4, end: 1.75 },
-  { word: "nothing.", start: 1.75, end: 2.5 },
-  { word: "Just", start: 2.6, end: 3.0 },
-  { word: "wait", start: 3.0, end: 3.5 },
-  { word: "forever.", start: 3.5, end: 4.5 },
-];
-
-const DIORAMA_CAM_SHORT: DioramaK[] = [
-  { t: 0, x: 540, y: 960, z: 1, focus: 1.0 },
-  { t: 1.0, x: 540, y: 940, z: 1.05, focus: 0.5 },
-  { t: 2.4, x: 540, y: 920, z: 1.08, focus: 0.5 },
-  { t: 2.7, x: 540, y: 960, z: 1.0, focus: 0.5 },
-  { t: 5.0, x: 540, y: 920, z: 1.09, focus: 0.5 },
-];
-
-export const SelfTestDioramaShort: React.FC = () => (
-  <AbsoluteFill style={{ background: "#081747" }}>
-    <DioramaGate shakes={[0.7]}>
-      <DioramaCam keys={DIORAMA_CAM_SHORT}>
-        <SceneBeat a={0} b={2.5} fadeIn={0} fadeOut={0.3}>
-          <DepthPlane depth={0.5}>
-            <PerspectiveRoom w={1080} h={1920} mood="noirHallway" wallPattern="clean" cornerX={760} ceilingH={360} floorY={1340} />
-            <WallSconce x={860} y={420} scale={1.3} />
-            <BreakerPanel
-              x={680}
-              y={840}
-              title="SYSTEM PANEL"
-              switches={[
-                { label: "HOPE", offAt: 0.8 },
-                { label: "A/C", offAt: 1.2 },
-                { label: "WORK", offAt: 1.6 },
-                { label: "FRIENDS", offAt: 2.0 },
-              ]}
-              scale={1.15}
-            />
-            <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-              <DioramaCharacter x={320} y={1020} scale={1.95} suit shirtColor="#1b2845" tieColor="#e0312d" hairStyle="slick" hairColor="#94a3b8" mood="fakeSmile" pose="stand" blush />
-            </svg>
-          </DepthPlane>
-          <DepthPlane depth={1.0}>
-            <AlarmButton x={540} y={1520} label="FIRE" sub="LABOR LAW" pressAt={0.7} scale={1.35} />
-          </DepthPlane>
-        </SceneBeat>
-
-        <SceneBeat a={2.3} b={5.0} fadeIn={0.35} fadeOut={0}>
-          <DepthPlane depth={0.5}>
-            <PerspectiveRoom w={1080} h={1920} mood="isolationRoom" wallPattern="brick" cornerX={740} ceilingH={340} floorY={1320} />
-            <LightShaft x={80} y={380} angle={18} width={340} length={1200} />
-            <WallClock x={540} y={450} r={78} speed={2} />
-            <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-              <DioramaCharacter x={690} y={1080} scale={1.85} shirtColor="#0f8c7a" tieColor="" hairStyle="parted" mood="chill" pose="feetUp" sunglasses />
-            </svg>
-            <DeskProp x={140} y={1080} w={460} h={220} emptyTaped trayLabel="TO DO" cobweb />
-          </DepthPlane>
-        </SceneBeat>
-      </DioramaCam>
-    </DioramaGate>
-    <AtmosphereOverlay vignette={0.45} />
-    <DioramaShortCaptions words={SAMPLE_DIORAMA_WORDS} bottom={520} chunkSize={2} />
   </AbsoluteFill>
 );
 
@@ -399,5 +281,274 @@ export const SelfTestStickman3DShort: React.FC = () => (
       <Stickman3DStage film={STICKMAN3D_FILM} />
     </Stickman3DGate>
     <Stickman3DCaptions words={SAMPLE_S3D_WORDS} bottom={520} emphasisWords={["glowing", "tonight"]} />
+  </AbsoluteFill>
+);
+
+const BLOCKY_FILM: BlockyFilmSpec = {
+  slug: "selftest-blocky",
+  format: "FEUD",
+  teams: {
+    A: { name: "ZIP", color: "#1D79D9", chant: "ZIP! ZIP!", chantColor: "#45C7F0" },
+    B: { name: "ZAP", color: "#D65A2E", chant: "ZAAAP!", chantColor: "#EE8E41" },
+  },
+  cast: {
+    hero: { team: "A", hair: "spiky", top: "hoodie" },
+    friend: { team: "B", hair: "flat", top: "jacket", headphones: true },
+    dad: { hair: "flattop", top: "suit", shirt: "#21466E", pants: "#18212E", shoes: "#18212E" },
+    doctor: { hair: "flat", hairColor: "#B7BEC7", top: "coat", shirt: "#EEF1F5", pants: "#2B8A6E", glasses: true },
+  },
+  shots: [
+    {
+      id: "b01",
+      t0: 0,
+      t1: 1.8,
+      code: "HOME_WIDE",
+      set: "town_road",
+      light: "DAY",
+      setOpts: { signTop: "ZAP", signBottom: "VALLEY", signColor: "#D65A2E", shopALabel: "ZIP MART", shopBLabel: "ZAP FOODS" },
+      crowd: { A: 4, B: 4, pose: "idle", face: "neutral" },
+    },
+    {
+      id: "b02",
+      t0: 1.8,
+      t1: 3.0,
+      code: "CHANT_MCU",
+      set: "town_road",
+      light: "DAY",
+      dof: true,
+      setOpts: { signTop: "ZAP", signBottom: "VALLEY", signColor: "#D65A2E", shopALabel: "ZIP MART", shopBLabel: "ZAP FOODS" },
+      actors: [{ id: "hero", pos: [0, 0, 0], pose: "chant_pump", face: "angry_shout" }],
+      chantCaption: { team: "A", text: "ZIP! ZIP!" },
+    },
+    {
+      id: "b03",
+      t0: 3.0,
+      t1: 4.2,
+      code: "TUNNEL_FPV",
+      set: "ribbed_tunnel",
+      light: "TUNNEL",
+      transitionIn: "glitch",
+      setOpts: { racerCount: 14, tunnelSpeed: 12 },
+      props: [
+        { type: "racer_blob", pos: [0, -0.4, 1.2], ringColor: "#D9342B", face: "worried" },
+        { type: "spiky_hazard", pos: [-1.4, 0.8, -5.5], scale: 0.7 },
+      ],
+    },
+    {
+      id: "b04",
+      t0: 4.2,
+      t1: 5.5,
+      code: "REVEAL_ROOM",
+      set: "hospital_room",
+      light: "CLINIC",
+      dof: true,
+      actors: [
+        {
+          id: "doctor",
+          pos: [-1.5, 0, -1.0],
+          rotY: 0.15,
+          pose: "clipboard_hold",
+          face: "shocked",
+          clipboardTitle: "TEST CHART #101",
+          clipboardLines: ["DAD HAIR: BLACK", "MOM HAIR: BLACK"],
+        },
+        { id: "dad", pos: [1.6, 0, -0.6], rotY: -0.25, pose: "idle", face: "sweat_shock" },
+      ],
+    },
+  ],
+  overlays: [
+    {
+      type: "stat_card",
+      t0: 3.05,
+      t1: 4.15,
+      badge: "RACER #404",
+      subtitle: "BLOCKY TRIAL",
+      name: "KIP",
+      rank: "#404",
+      odds: "1 IN 1,000,000",
+    },
+  ],
+  emphasisWords: { danger: ["hair?!"] },
+};
+
+const SAMPLE_BLOCKY_WORDS: BlockyWordTiming[] = [
+  { word: "In", start: 0.05, end: 0.25 },
+  { word: "this", start: 0.25, end: 0.55 },
+  { word: "town,", start: 0.55, end: 0.95 },
+  { word: "rivals", start: 1.0, end: 1.4 },
+  { word: "clash.", start: 1.4, end: 1.78 },
+  { word: "Beat", start: 3.05, end: 3.45 },
+  { word: "the", start: 3.45, end: 3.7 },
+  { word: "odds!", start: 3.7, end: 4.15 },
+  { word: "Why", start: 4.25, end: 4.55 },
+  { word: "blonde", start: 4.55, end: 4.95 },
+  { word: "hair?!", start: 4.95, end: 5.4 },
+];
+
+export const SelfTestBlocky: React.FC = () => (
+  <AbsoluteFill style={{ background: "#090d16" }}>
+    <BlockyGate shakes={[3.0]}>
+      <BlockyStage film={BLOCKY_FILM} />
+    </BlockyGate>
+  </AbsoluteFill>
+);
+
+export const SelfTestBlockyShort: React.FC = () => (
+  <AbsoluteFill style={{ background: "#090d16" }}>
+    <BlockyGate shakes={[3.0]}>
+      <BlockyStage film={BLOCKY_FILM} />
+    </BlockyGate>
+    <BlockyCaptions words={SAMPLE_BLOCKY_WORDS} film={BLOCKY_FILM} />
+  </AbsoluteFill>
+);
+
+const PAPERCRAFT_FILM: PapercraftFilmSpec = {
+  slug: "selftest-papercraft",
+  title: "Papercraft Self Test",
+  aspect: "16:9",
+  emphasisWords: { warm: ["paper", "unfolds"] },
+  overlays: [
+    {
+      id: "ov1",
+      t0: 0.4,
+      t1: 3.4,
+      badge: "CHAPTER I · POP-UP WORLD",
+      title: "The Folded Harbor",
+      subtitle: "Matte cardstock · PCSS shadows · Tilt-shift macro",
+      pos: "top-left",
+    },
+  ],
+  shots: [
+    {
+      id: "p01",
+      t0: 0,
+      t1: 5.5,
+      mood: "golden-hour",
+      worldId: "harbor",
+      palette: {
+        ground: "#dfd3b9",
+        stock: "#f7efe0",
+        ink: "#3a291c",
+        primary: "#c95b3c",
+        secondary: "#4b7b8a",
+        accent: "#e3a842",
+        foliageA: "#6e8f55",
+        foliageB: "#4e7042",
+        roofA: "#b84a39",
+        roofB: "#d67a44",
+        wallA: "#efe4cf",
+        wallB: "#e3d1b4",
+        stone: "#8a7866",
+        water: "#4c8494",
+        path: "#cbb896",
+        haze: "#e6c08a",
+      },
+      regions: [
+        {
+          type: "patch",
+          points: [
+            [-28, -22],
+            [6, -24],
+            [14, -4],
+            [-24, 4],
+          ],
+          color: "#c5cf9d",
+          torn: true,
+          seed: 3,
+        },
+        {
+          type: "river",
+          points: [
+            [-36, 12],
+            [-14, 7],
+            [6, 11],
+            [28, 3],
+            [44, -6],
+          ],
+          color: "#4c8494",
+          width: 7.5,
+        },
+        {
+          type: "road",
+          points: [
+            [-18, -14],
+            [-6, -6],
+            [4, -3],
+            [14, -7],
+          ],
+          color: "#cbb896",
+          width: 3.2,
+        },
+      ],
+      pieces: [
+        { id: "hill1", kind: "hill_card", pos: [-16, 0, -20], scale: 1.35, colors: { main: "#9cb078" }, hingeDelay: 0.05 },
+        { id: "hill2", kind: "hill_card", pos: [14, 0, -21], scale: 1.2, colors: { main: "#8aa169" }, hingeDelay: 0.1 },
+        { id: "house1", kind: "house_box", pos: [-6.5, 0, -8.5], yaw: 0.28, scale: 1.05, lamp: true, hingeDelay: 0.15 },
+        { id: "stall1", kind: "market_stall", pos: [-0.8, 0, -5.2], yaw: -0.18, scale: 0.95, hingeDelay: 0.25 },
+        { id: "tower1", kind: "tower_prism", pos: [7.8, 0, -7.2], scale: 1.1, colors: { wall: "#f2e7d5", roof: "#c95b3c" }, lamp: true, hingeDelay: 0.2 },
+        { id: "bridge1", kind: "bridge", pos: [2.5, 0, 9.2], yaw: 0.22, scale: 0.95, hingeDelay: 0.3 },
+        { id: "ship1", kind: "ship_cutout", pos: [-10, 0, 8.6], yaw: 0.15, scale: 0.95, hingeDelay: 0.35 },
+        { id: "tree1", kind: "tree_round", pos: [-12.5, 0, -9.0], scale: 1.05, seed: 12, hingeDelay: 0.2 },
+        { id: "tree2", kind: "tree_pine", pos: [13.5, 0, -10.5], scale: 1.15, seed: 24, hingeDelay: 0.28 },
+        { id: "tree3", kind: "tree_round", pos: [-15.5, 0, -3.5], scale: 0.9, seed: 33, hingeDelay: 0.32 },
+        { id: "bush1", kind: "bush_cluster", pos: [-9.2, 0, -4.6], scale: 0.9, seed: 44, hingeDelay: 0.35 },
+        { id: "rock1", kind: "rock_cluster", pos: [11.5, 0, -2.8], scale: 0.95, seed: 55, hingeDelay: 0.38 },
+        { id: "lamp1", kind: "lamp_post", pos: [2.2, 0, -3.2], scale: 0.9, lamp: true, hingeDelay: 0.42 },
+      ],
+      actors: [
+        {
+          id: "hero",
+          pos: [-4.0, 0, -4.5],
+          moveTo: [2.4, 0, -2.4],
+          moveT0: 1.0,
+          moveT1: 4.8,
+          pose: "walk",
+          expression: "happy",
+          hat: "cap",
+          hingeDelay: 0.22,
+        },
+      ],
+      camera: {
+        target: [-1.0, 1.4, -4.5],
+        targetEnd: [1.5, 1.4, -3.5],
+        azimDeg: -6,
+        azimEndDeg: 8,
+        pitchDeg: 45,
+        dist: 48,
+        distEnd: 44,
+        focus: [0, 1.4, -4.0],
+        focusBand: 0.25,
+      },
+      life: { kind: "leaves", count: 22, speed: 0.85 },
+    },
+  ],
+};
+
+const SAMPLE_PAPERCRAFT_WORDS: PapercraftWordTiming[] = [
+  { word: "Every", start: 0.1, end: 0.45 },
+  { word: "paper", start: 0.45, end: 0.9 },
+  { word: "world", start: 0.9, end: 1.35 },
+  { word: "unfolds", start: 1.4, end: 2.0 },
+  { word: "from", start: 2.05, end: 2.4 },
+  { word: "one", start: 2.4, end: 2.75 },
+  { word: "folded", start: 2.8, end: 3.35 },
+  { word: "sheet.", start: 3.35, end: 4.0 },
+];
+
+export const SelfTestPapercraft: React.FC = () => (
+  <AbsoluteFill style={{ background: "#dfd3b9" }}>
+    <PapercraftGate thumps={[0.6]}>
+      <PapercraftStage film={PAPERCRAFT_FILM} />
+    </PapercraftGate>
+    <PapercraftCardOverlay overlays={PAPERCRAFT_FILM.overlays} />
+  </AbsoluteFill>
+);
+
+export const SelfTestPapercraftShort: React.FC = () => (
+  <AbsoluteFill style={{ background: "#dfd3b9" }}>
+    <PapercraftGate thumps={[0.6]}>
+      <PapercraftStage film={{ ...PAPERCRAFT_FILM, aspect: "9:16" }} />
+    </PapercraftGate>
+    <PapercraftCaptions words={SAMPLE_PAPERCRAFT_WORDS} film={PAPERCRAFT_FILM} />
   </AbsoluteFill>
 );

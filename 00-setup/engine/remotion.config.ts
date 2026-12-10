@@ -6,3 +6,4 @@ const cands = (() => { try { return fs.readdirSync("/opt/pw-browsers").filter((d
 const found = cands.find((p) => p && fs.existsSync(p)); if (found) Config.setBrowserExecutable(found);
 Config.setVideoImageFormat("jpeg"); Config.setJpegQuality(92);
 Config.setChromiumOpenGlRenderer("angle");
+Config.setDelayRenderTimeoutInMilliseconds(300000);

@@ -58,16 +58,10 @@ Check loudness (`-16..-18 LUFS`): `ffmpeg -i $PUB/mix.wav -af loudnorm=print_for
 1. Render: `cd $E && bash ../tools/render_long.sh <Comp> ../../$EXP/<slug>.mp4 public/<slug>/mix.wav 30` (chunks live in `$EXP/.chunks` and stay until final green flag so `patch_video.sh` can fix individual shots quickly).
 2. Inspect contact sheets (`contact_sheets.py` at `--fps 0.5`), verify `ffprobe` duration, **list any visual/QA flaws in chat, and ask the user** if they want to patch or re-render before cleaning `.chunks/`.
 3. Copy `$V/vo/voiceover-trimmed.mp3` -> `$EXP/<slug>-voiceover-trimmed.mp3`.
-4. Write `$EXP/<slug>-credits.txt` including:
+4. Render **style-engine thumbnail** (`<PascalSlug>Thumb` in `$E/src/Root.tsx` -> `$EXP/<slug>-thumbnail.jpg`: `1920x1080` or `1280x720` for 16:9, `1080x1920` center `1:1`/`4:5` grid-safe for 9:16) using Dossier's archival desk/prints/labels with eye-catchy cover typography (zero `DossierShortCaptions`), and inspect it visually.
+5. Write `$EXP/<slug>-credits.txt` including:
    - `Style & visual system: Dossier`
    - `Historical borders: historical-basemaps by Andre Ourednik (github.com/aourednik/historical-basemaps)` (if maps used)
    - Photo/image sources list.
-5. **Write `$EXP/<slug>-publish.md`** (and display it in the final reply):
-   - 3 high-CTR Title options (< 65 chars)
-   - Description (2-line hook, summary, credits/sources, CTA)
-   - Chapters / Timestamps (`00:00 ...` for 16:9; optional beat list for 9:16)
-   - Hashtags (`#Shorts` `#Reels` included if 9:16)
-   - YouTube Tags / Keywords
-   - Pinned Comment question
-   - Thumbnail / Reel Cover text (2-4 words + suggested visual frame)
-6. Update `$V/STATUS.md`, `02-videos/STATUS.md`, and `02-videos/_ledger-dossier.md`.
+6. **Write `$EXP/<slug>-publish.md`** (and display it in the final reply) with dedicated **YouTube** (3 Titles < 65 chars, Description, Chapters/Beats, Hashtags, SEO Tags) and **Instagram Reels** (hook-first Caption + save/share CTA, 5–8 Hashtags, Cover crop note for `<slug>-thumbnail.jpg`) sections plus Pinned Comment & Cover Concept.
+7. Update `$V/STATUS.md`, `02-videos/STATUS.md`, and `02-videos/_ledger-dossier.md`.

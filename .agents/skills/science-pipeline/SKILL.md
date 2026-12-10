@@ -65,13 +65,10 @@ Check loudness (`-16..-18 LUFS`): `ffmpeg -i $PUB/mix.wav -af loudnorm=print_for
 1. Render: `cd $E && bash ../tools/render_long.sh <Comp> ../../$EXP/<slug>.mp4 public/<slug>/mix.wav 30` (chunks live in `$EXP/.chunks` and stay until final green flag so `patch_video.sh` can re-render single shots cleanly).
 2. Run `contact_sheets.py` on final MP4 and inspect, verify `ffprobe` duration, **list any visual/QA flaws in chat, and ask the user** if they want to patch or re-render before cleaning `.chunks/`.
 3. Copy `$V/vo/voiceover-trimmed.mp3` -> `$EXP/<slug>-voiceover-trimmed.mp3`.
-4. Write `$EXP/<slug>-credits.txt` (factual/scientific sources; no studio credit required).
-5. **Write `$EXP/<slug>-publish.md`** (and display it in the final reply):
-   - 3 high-CTR Title options (< 65 chars)
-   - Description (2-line hook, summary, scientific sources, CTA)
-   - Chapters / Timestamps (`00:00 ...` for 16:9; optional beat list for 9:16)
-   - Hashtags (`#Shorts` `#Reels` included if 9:16)
-   - YouTube Tags / Keywords
-   - Pinned Comment question
-   - Thumbnail / Reel Cover text (2-4 words + suggested visual frame)
-6. Update `$V/STATUS.md`, `02-videos/STATUS.md`, and `02-videos/_ledger-science.md`.
+4. Render **style-engine thumbnail**: register `<PascalSlug>Thumb` in `$E/src/Root.tsx` (`1920x1080` or `1280x720` for 16:9; `1080x1920` center `1:1`/`4:5` grid-safe for 9:16) using `kit.tsx` + style visuals with eye-catchy cover typography (zero `ShortCaptions`), then render `npx remotion still <PascalSlug>Thumb ../../$EXP/<slug>-thumbnail.jpg --frame=0 --image-format=jpeg --jpeg-quality=92 --log=error` and inspect it visually.
+5. Write `$EXP/<slug>-credits.txt` (factual/scientific sources; no studio credit required).
+6. **Write `$EXP/<slug>-publish.md`** (and display it in the final reply):
+   - **YouTube:** 3 high-CTR Title options (< 65 chars), Description (2-line hook, summary, scientific sources, CTA), Chapters/Timestamps, 3–5 Hashtags, and YouTube SEO Tags.
+   - **Instagram Reels:** Hook-first Reel Caption + save/share CTA, 5–8 Instagram Hashtags (`#Reels` etc.), and Cover crop note for `<slug>-thumbnail.jpg`.
+   - **Shared:** Pinned Comment question + Thumbnail / Cover concept.
+7. Update `$V/STATUS.md`, `02-videos/STATUS.md`, and `02-videos/_ledger-science.md`.

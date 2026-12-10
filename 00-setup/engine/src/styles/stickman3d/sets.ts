@@ -477,7 +477,7 @@ export function buildProp(
   } else if (prop.type === "contract") {
     const hasSplit = Boolean(prop.label && prop.label.includes("|"));
     if (hasSplit) {
-      const [cTitle, cSub] = (prop.label ?? "METRIC ONLY|NASA MCO-98").split("|");
+      const [cTitle, cSub, cDetail, cStamp, cFooter] = (prop.label ?? "METRIC ONLY|NASA MCO-98").split("|");
       const standMat = makePaintedMaterial({ color: "#2b3547", pattern: "metal-panel", seed: "easel", roughness: 0.4 });
       // Tabletop easel stand + angled upright readable contract board
       g.add(boxMesh(0.46, 0.03, 0.28, standMat, [0, 0.015, 0.04]));
@@ -487,7 +487,7 @@ export function buildProp(
       boardGroup.rotation.x = -0.26;
       const paper = makePaintedMaterial({ color: "#f4efe4", seed: "contractup", roughness: 0.85 });
       const sheet = markHero(boxMesh(0.62, 0.76, 0.03, paper, [0, 0, 0]), "contract", 1.04);
-      const tex = makeContractTexture(cTitle, cSub);
+      const tex = makeContractTexture(cTitle, cSub, cDetail, cStamp, cFooter);
       const face = signPlane(0.58, 0.72, tex, [0, 0, 0.024]);
       boardGroup.add(sheet, face);
       g.add(boardGroup);
@@ -584,6 +584,219 @@ export function buildProp(
     dome.position.y = 0.25;
     const rotor = boxMesh(0.24, 0.12, 0.05, new THREE.MeshBasicMaterial({ color: "#ffd84a" }), [0, 0.25, 0], [0, shotLocalTime * 10, 0]);
     g.add(base, dome, rotor);
+  } else if (prop.type === "harrier-jet") {
+    // Stylized military AV-8B Harrier II jump jet (swept shoulder wings, twin intakes, cockpit canopy, tail fin, swivel nozzles, landing gear)
+    const hull = makePaintedMaterial({ color: prop.color ?? "#5b6775", pattern: "metal-panel", seed: "harrierhull", roughness: 0.42, metalness: 0.35 });
+    const darkTrim = makePaintedMaterial({ color: "#2d3748", pattern: "solid", seed: "harriertrim", roughness: 0.5, metalness: 0.5 });
+    const glass = new THREE.MeshStandardMaterial({ color: "#111b2e", roughness: 0.12, metalness: 0.7 });
+    const tireMat = makePaintedMaterial({ color: "#18181b", pattern: "solid", seed: "htire", roughness: 0.85 });
+
+    // Main fuselage along X (-1.45 nose .. +1.55 tail)
+    const fusePts = [
+      new THREE.Vector2(0.0, -1.52),
+      new THREE.Vector2(0.07, -1.35),
+      new THREE.Vector2(0.18, -0.95),
+      new THREE.Vector2(0.24, -0.35),
+      new THREE.Vector2(0.25, 0.55),
+      new THREE.Vector2(0.16, 1.15),
+      new THREE.Vector2(0.07, 1.55),
+      new THREE.Vector2(0.0, 1.58),
+    ];
+    const fuseGeo = new THREE.LatheGeometry(fusePts, 20);
+    fuseGeo.rotateZ(-Math.PI / 2);
+    const fuse = markHero(new THREE.Mesh(fuseGeo, hull), "harrier-fuse", 1.03);
+    fuse.position.y = 0.62;
+    fuse.castShadow = true;
+    g.add(fuse);
+
+    // Twin side air intakes + dark compressor fans
+    for (const sz of [-0.26, 0.26]) {
+      const intake = markHero(boxMesh(0.68, 0.28, 0.2, hull, [-0.25, 0.62, sz]), `harrier-int-${sz}`, 1.03);
+      const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.22), darkTrim);
+      mouth.rotation.y = -Math.PI / 2;
+      mouth.position.set(-0.595, 0.62, sz);
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.16, 12), darkTrim);
+      nozzle.position.set(0.12, 0.44, sz * 1.02);
+      nozzle.rotation.z = 0.35;
+      g.add(intake, mouth, nozzle);
+    }
+
+    // Bubble cockpit canopy
+    const canopy = markHero(new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), glass), "harrier-canopy", 1.04);
+    canopy.scale.set(2.2, 0.88, 0.82);
+    canopy.position.set(-0.62, 0.82, 0);
+    g.add(canopy);
+
+    // Swept shoulder-mounted anhedral wings
+    for (const wz of [-1, 1]) {
+      const ws = new THREE.Shape();
+      ws.moveTo(-0.22, 0.16);
+      ws.lineTo(0.45, 0.16);
+      ws.lineTo(0.76, 1.25);
+      ws.lineTo(0.46, 1.27);
+      ws.closePath();
+      const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 2 });
+      wg.rotateX(wz > 0 ? Math.PI / 2 : -Math.PI / 2);
+      const wm = markHero(new THREE.Mesh(wg, hull), `harrier-wing-${wz}`, 1.03);
+      wm.position.set(0.05, 0.72, 0);
+      wm.rotation.x = wz > 0 ? 0.12 : -0.12;
+      wm.castShadow = true;
+      g.add(wm);
+    }
+
+    // Swept vertical tail fin + horizontal stabilators
+    const vt = new THREE.Shape();
+    vt.moveTo(0.85, 0.1);
+    vt.lineTo(1.48, 0.05);
+    vt.lineTo(1.66, 0.85);
+    vt.lineTo(1.3, 0.85);
+    vt.closePath();
+    const vtg = new THREE.ExtrudeGeometry(vt, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 });
+    vtg.translate(0, 0, -0.022);
+    const vtm = markHero(new THREE.Mesh(vtg, hull), "harrier-tail", 1.03);
+    vtm.position.y = 0.65;
+    vtm.castShadow = true;
+    g.add(vtm);
+
+    // Tricycle landing gear + wheels grounded at y=0
+    for (const [gx, gz] of [[-0.85, 0], [0.22, -0.24], [0.22, 0.24]]) {
+      const strut = boxMesh(0.05, 0.46, 0.05, darkTrim, [gx, 0.34, gz]);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 14), tireMat);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(gx, 0.11, gz);
+      g.add(strut, wheel);
+    }
+    if (prop.label) {
+      g.add(signPlane(1.15, 0.36, makeSignTexture(prop.label, "AV-8B HARRIER II", "#152036", "#ffd84a", "#e63946", 420, 140), [-0.05, 1.52, 0.28]));
+    }
+  } else if (prop.type === "soda-pack") {
+    const canRed = makePaintedMaterial({ color: prop.color ?? "#1d4ed8", pattern: "solid", seed: "sodacan", roughness: 0.25, metalness: 0.45 });
+    const stripeRed = makePaintedMaterial({ color: "#d9232e", pattern: "solid", seed: "sodastripe", roughness: 0.28 });
+    const canPositions: Array<[number, number, number]> = [
+      [-0.22, 0.16, 0.1], [0, 0.16, 0.1], [0.22, 0.16, 0.1],
+      [-0.11, 0.16, -0.14], [0.11, 0.16, -0.14],
+      [0, 0.48, 0.0],
+    ];
+    for (let i = 0; i < canPositions.length; i++) {
+      const [cx, cy, cz] = canPositions[i];
+      const can = markHero(new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.3, 16), canRed), `soda-can-${i}`, 1.04);
+      can.position.set(cx, cy, cz);
+      can.castShadow = true;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.097, 0.097, 0.09, 16), stripeRed);
+      band.position.set(cx, cy + 0.02, cz);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.095, 0.02, 16), chromeMat);
+      top.position.set(cx, cy + 0.155, cz);
+      g.add(can, band, top);
+    }
+    if (prop.label) {
+      g.add(signPlane(0.62, 0.24, makeSignTexture(prop.label, "PEPSI POINTS", "#0f172a", "#ffd84a", "#38d6ff", 300, 120), [0, 0.76, 0.16]));
+    }
+  } else if (prop.type === "bike-rack") {
+    const galv = new THREE.MeshStandardMaterial({ color: "#9aa5b4", roughness: 0.35, metalness: 0.72 });
+    const bikeRed = makePaintedMaterial({ color: "#e63946", pattern: "solid", seed: "bikered", roughness: 0.4 });
+    const tireMat = makePaintedMaterial({ color: "#18181b", pattern: "solid", seed: "biketire", roughness: 0.85 });
+    // Base rails + 4 U-hoops
+    g.add(boxMesh(1.35, 0.04, 0.06, galv, [0, 0.02, 0.25]));
+    g.add(boxMesh(1.35, 0.04, 0.06, galv, [0, 0.02, -0.25]));
+    for (let i = 0; i < 4; i++) {
+      const hx = -0.48 + i * 0.32;
+      const hoop = markHero(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 8, 16, Math.PI), galv), `rack-hoop-${i}`, 1.05);
+      hoop.rotation.y = Math.PI / 2;
+      hoop.position.set(hx, 0.36, 0);
+      g.add(hoop);
+    }
+    // Parked red bicycle in slot 1 for instant visual scale
+    for (const wz of [-0.32, 0.32]) {
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 18), tireMat);
+      wheel.rotation.y = Math.PI / 2;
+      wheel.position.set(-0.48, 0.24, wz);
+      g.add(wheel);
+    }
+    g.add(boxMesh(0.04, 0.04, 0.64, bikeRed, [-0.48, 0.44, 0]));
+    g.add(boxMesh(0.04, 0.38, 0.04, bikeRed, [-0.48, 0.44, 0.12], [0.3, 0, 0]));
+    g.add(signPlane(0.72, 0.24, makeSignTexture(prop.label ?? "BIKE RACK", "STUDENT PARKING", "#1e293b", "#ffffff", "#f5c518", 320, 110), [0.15, 0.85, -0.25]));
+  } else if (prop.type === "check-slip") {
+    const checkBg = makePaintedMaterial({ color: "#eaf4ec", pattern: "solid", seed: "checkslip", roughness: 0.78 });
+    const card = markHero(boxMesh(1.18, 0.62, 0.035, checkBg, [0, 0.36, 0], [-0.18, 0, 0]), "check-slip", 1.04);
+    const tex = makeSignTexture(prop.label ?? "$700,008.50", "PAY TO: PEPSI-COLA · 1 HARRIER JET", "#eaf4ec", "#143d28", "#231a17", 640, 340);
+    const face = signPlane(1.1, 0.56, tex, [0, 0.36, 0.025]);
+    face.rotation.x = -0.18;
+    g.add(card, face);
+  } else if (prop.type === "catalog-book") {
+    const cover = makePaintedMaterial({ color: "#1d3557", pattern: "solid", seed: "catcov", roughness: 0.45 });
+    const page = makePaintedMaterial({ color: "#e8dec8", pattern: "solid", seed: "catpage", roughness: 0.88 });
+    g.add(boxMesh(0.92, 0.04, 0.64, cover, [0, 0.02, 0]));
+    const leftP = markHero(boxMesh(0.42, 0.035, 0.58, page, [-0.22, 0.055, 0], [0, 0, 0.06]), "cat-left", 1.04);
+    const rightP = markHero(boxMesh(0.42, 0.035, 0.58, page, [0.22, 0.055, 0], [0, 0, -0.06]), "cat-right", 1.04);
+    const lTex = makeSignTexture("PEPSI STUFF", "15 REAL LABELS", "#e8dec8", "#111827", "#b91c1c", 320, 420);
+    const rTex = makeSignTexture(prop.label ?? "10¢ / POINT", "NO JET LISTED", "#e8dec8", "#b91c1c", "#111827", 320, 420);
+    const lf = signPlane(0.38, 0.52, lTex, [-0.22, 0.088, 0]);
+    lf.rotation.set(-Math.PI / 2, 0, 0);
+    const rf = signPlane(0.38, 0.52, rTex, [0.22, 0.088, 0]);
+    rf.rotation.set(-Math.PI / 2, 0, 0);
+    g.add(leftP, rightP, lf, rf);
+  } else if (prop.type === "buffet-counter") {
+    const wood = makePaintedMaterial({ color: "#5c341d", pattern: "wood", seed: "bufwood", roughness: 0.55 });
+    const marble = makePaintedMaterial({ color: "#ebe6dc", pattern: "tile", seed: "bufmarb", roughness: 0.25 });
+    const brass = new THREE.MeshStandardMaterial({ color: "#eab308", roughness: 0.22, metalness: 0.82 });
+    const steel = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.22, metalness: 0.78 });
+    g.add(boxMesh(1.8, 0.76, 0.68, wood, [0, 0.38, 0]));
+    g.add(boxMesh(1.88, 0.08, 0.74, marble, [0, 0.8, 0]));
+    g.add(boxMesh(1.82, 0.05, 0.7, brass, [0, 0.73, 0]));
+    for (const cx of [-0.46, 0.16]) {
+      g.add(boxMesh(0.42, 0.12, 0.32, brass, [cx, 0.9, -0.04]));
+      const lid = markHero(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.12, 16), steel), `chafer-${cx}`, 1.04);
+      lid.position.set(cx, 1.02, -0.04);
+      g.add(lid);
+    }
+    for (let p = 0; p < 5; p++) {
+      const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.025, 16), makePaintedMaterial({ color: "#f8fafc", seed: `pl${p}`, roughness: 0.2 }));
+      pl.position.set(0.66, 0.855 + p * 0.026, 0.04);
+      g.add(pl);
+    }
+    g.add(signPlane(1.1, 0.26, makeSignTexture(prop.label ?? "VIP BUFFET", "COMPLIMENTARY", "#1a120e", "#ffd84a", "#f4b942", 420, 110), [0, 0.42, 0.355]));
+  } else if (prop.type === "noodle-bowl") {
+    const bowlMat = makePaintedMaterial({ color: "#f8fafc", seed: "nbowl", roughness: 0.2 });
+    const brothMat = makePaintedMaterial({ color: "#d97724", seed: "nbroth", roughness: 0.3 });
+    const noodleMat = makePaintedMaterial({ color: "#f7d468", seed: "nnood", roughness: 0.65 });
+    const bowl = markHero(new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.12, 0.14, 20), bowlMat), "noodle-bowl", 1.04);
+    bowl.position.y = 0.07;
+    const broth = new THREE.Mesh(new THREE.CircleGeometry(0.185, 18), brothMat);
+    broth.rotation.x = -Math.PI / 2;
+    broth.position.y = 0.125;
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), noodleMat);
+    mound.scale.set(1.15, 0.48, 1.15);
+    mound.position.y = 0.125;
+    const chopMat = makePaintedMaterial({ color: "#5c2e14", pattern: "wood", seed: "chop" });
+    g.add(bowl, broth, mound, boxMesh(0.32, 0.014, 0.014, chopMat, [0.06, 0.15, 0.06], [0, 0.22, -0.05]), boxMesh(0.32, 0.014, 0.014, chopMat, [0.06, 0.15, 0.09], [0, 0.14, -0.05]));
+  } else if (prop.type === "security-arch") {
+    const frameMat = makePaintedMaterial({ color: "#d7dfe8", pattern: "metal-panel", seed: "secarch", roughness: 0.35, metalness: 0.3 });
+    const trimMat = makePaintedMaterial({ color: "#1d3557", pattern: "solid", seed: "sectrim", roughness: 0.45 });
+    const greenLed = new THREE.MeshStandardMaterial({ color: "#22c55e", emissive: "#22c55e", emissiveIntensity: 1.4 });
+    g.add(boxMesh(0.16, 2.38, 0.56, frameMat, [-0.66, 1.19, 0]));
+    g.add(boxMesh(0.16, 2.38, 0.56, frameMat, [0.66, 1.19, 0]));
+    g.add(boxMesh(1.48, 0.34, 0.58, trimMat, [0, 2.48, 0]));
+    g.add(boxMesh(0.05, 1.85, 0.06, greenLed, [-0.57, 1.15, 0.26]));
+    g.add(boxMesh(0.05, 1.85, 0.06, greenLed, [0.57, 1.15, 0.26]));
+    g.add(signPlane(1.18, 0.24, makeSignTexture(prop.label ?? "SECURITY", "CLEARED · PASS", "#0f172a", "#22c55e", "#ffffff", 400, 96), [0, 2.48, 0.3]));
+  } else if (prop.type === "calendar-flip") {
+    const standMat = makePaintedMaterial({ color: "#1e293b", pattern: "metal-panel", seed: "calstand", roughness: 0.45 });
+    const cardMat = makePaintedMaterial({ color: "#f8fafc", seed: "calcard", roughness: 0.78 });
+    g.add(boxMesh(0.86, 0.04, 0.34, standMat, [0, 0.02, 0]));
+    g.add(boxMesh(0.76, 0.72, 0.08, cardMat, [0, 0.4, 0], [-0.14, 0, 0]));
+    const tex = makeSignTexture(prop.label ?? "DAY 300+", prop.color ?? "SAME TICKET", "#f8fafc", "#d9342b", "#1e293b", 480, 420);
+    const face = signPlane(0.7, 0.66, tex, [0, 0.4, 0.046]);
+    face.rotation.x = -0.14;
+    g.add(face);
+  } else if (prop.type === "logbook-stack") {
+    const cols = ["#8c1d24", "#1d3557", "#2d6a4f", "#7c2d12"];
+    for (let i = 0; i < 4; i++) {
+      const b = markHero(boxMesh(0.54, 0.11, 0.4, makePaintedMaterial({ color: cols[i], seed: `log${i}` }), [0, 0.055 + i * 0.115, 0], [0, (i % 2 ? 0.08 : -0.06), 0]), `logbook-${i}`, 1.03);
+      g.add(b);
+    }
+    const lbl = signPlane(0.46, 0.32, makeSignTexture(prop.label ?? "FLIGHT LOG", "300+ CHANGES", "#1a0b0e", "#ffd84a", "#ff4d6d", 320, 220), [0, 0.47, 0.01]);
+    lbl.rotation.x = -Math.PI / 2;
+    g.add(lbl);
   }
 
   return g;
@@ -1058,6 +1271,99 @@ export function buildSet(
     }
 
     g.add(signPlane(1.65, 0.4, makeSignTexture("CAPE CANAVERAL", "DEC 11, 1998 · DELTA II", "#0f172a", "#ffffff", "#ffd84a"), [-0.05, 4.18, -2.2]));
+  } else if (setId === "exterior-street" && opts.schoolYard) {
+    // High School campus courtyard: concrete quad, green lawns, red-brick school facade w/ windows, clock, flagpole, yellow school bus
+    const quadMat = makePaintedMaterial({ color: "#cfc9bc", pattern: "concrete", seed: "squad", roughness: 0.85, repeat: [4, 4] });
+    const lawnMat = makePaintedMaterial({ color: "#4c9a45", pattern: "solid", seed: "slawn", roughness: 0.92, brushCount: 300 });
+    const brickMat = makePaintedMaterial({ color: "#b55246", pattern: "brick", seed: "sbrick", repeat: [4, 2] });
+    const stoneMat = makePaintedMaterial({ color: "#e8e2d5", pattern: "concrete", seed: "sstone", roughness: 0.7 });
+    const woodDoor = makePaintedMaterial({ color: "#5c3621", pattern: "wood", seed: "sdoor", roughness: 0.6 });
+    const winGlass = new THREE.MeshBasicMaterial({ color: "#ffe7a3" });
+    const busYellow = makePaintedMaterial({ color: "#f5b818", pattern: "solid", seed: "sbus", roughness: 0.35 });
+    const darkTrim = makePaintedMaterial({ color: "#1e293b", pattern: "solid", seed: "sdark", roughness: 0.6 });
+
+    g.add(boxMesh(14, 0.2, 16, quadMat, [0, -0.1, 0], [0, 0, 0], false, true));
+    // Green school lawns framing left & right edges + concrete curb
+    g.add(boxMesh(4.2, 0.14, 14, lawnMat, [-3.6, 0.03, -0.5], [0, 0, 0], false, true));
+    g.add(boxMesh(4.2, 0.14, 14, lawnMat, [3.6, 0.03, -0.5], [0, 0, 0], false, true));
+    g.add(boxMesh(0.14, 0.16, 14, stoneMat, [-1.52, 0.04, -0.5]));
+    g.add(boxMesh(0.14, 0.16, 14, stoneMat, [1.52, 0.04, -0.5]));
+
+    // Classic Red-Brick High School Building across background (z = -4.2)
+    g.add(boxMesh(8.4, 3.6, 1.4, brickMat, [0, 1.8, -4.4]));
+    g.add(boxMesh(8.7, 0.24, 1.6, stoneMat, [0, 3.68, -4.4])); // cornice
+    g.add(boxMesh(2.6, 0.45, 1.55, stoneMat, [0, 3.92, -4.4])); // central pediment header
+    // Entrance columns, steps, and double school doors
+    g.add(boxMesh(1.8, 0.22, 0.75, stoneMat, [0, 0.11, -3.55]));
+    g.add(boxMesh(1.15, 1.55, 0.1, woodDoor, [0, 0.98, -3.68]));
+    for (const cx of [-0.72, 0.72]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 2.35, 12), stoneMat);
+      col.position.set(cx, 1.38, -3.45);
+      g.add(col);
+    }
+    // Warm-lit classroom windows with white mullions (left & right wings)
+    for (const wx of [-2.4, -1.5, 1.5, 2.4]) {
+      for (const wy of [1.25, 2.55]) {
+        g.add(boxMesh(0.58, 0.78, 0.08, stoneMat, [wx, wy, -3.68]));
+        const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.66), winGlass);
+        pane.position.set(wx, wy, -3.63);
+        g.add(pane);
+      }
+    }
+    // School wall clock above entrance
+    const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 20), stoneMat);
+    clockRim.rotation.x = Math.PI / 2;
+    clockRim.position.set(0, 3.08, -3.66);
+    const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: "#f8fafc" }));
+    clockFace.position.set(0, 3.08, -3.61);
+    g.add(clockRim, clockFace, boxMesh(0.03, 0.16, 0.02, darkTrim, [0, 3.14, -3.59]), boxMesh(0.13, 0.03, 0.02, darkTrim, [0.06, 3.08, -3.59]));
+    // High School marquee banner (placed cleanly in front of porch columns)
+    g.add(signPlane(2.45, 0.46, makeSignTexture("OAKRIDGE HIGH SCHOOL", "CLASS OF 1996", "#162032", "#ffd84a", "#ffffff"), [0, 2.42, -3.3]));
+
+    // Tall flagpole + fluttering school pennant on left lawn
+    const poleMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.25, metalness: 0.75 });
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 4.1, 10), poleMat).translateX(-1.85).translateY(2.05).translateZ(-2.6));
+    g.add(boxMesh(0.75, 0.42, 0.04, makePaintedMaterial({ color: "#2f5fd0", seed: "sflag" }), [-1.45, 3.78, -2.6], [0, 0.15 * Math.sin(shotLocalTime * 4), 0]));
+
+    // Yellow School Bus parked at right background for instant visual cue
+    const bus = new THREE.Group();
+    bus.add(boxMesh(1.65, 1.35, 3.1, busYellow, [0, 0.92, 0]));
+    bus.add(boxMesh(1.7, 0.14, 3.16, darkTrim, [0, 0.72, 0]));
+    bus.add(boxMesh(1.45, 0.45, 0.08, darkTrim, [0, 1.25, 1.54]));
+    bus.add(signPlane(1.15, 0.24, makeSignTexture("SCHOOL BUS", "OAKRIDGE", "#f5b818", "#111827", "#111827", 280, 72), [0, 1.56, 1.56]));
+    for (const [wx, wz] of [[-0.82, 0.95], [0.82, 0.95], [-0.82, -0.95], [0.82, -0.95]]) {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 14), darkTrim);
+      wh.rotation.z = Math.PI / 2;
+      wh.position.set(wx, 0.28, wz);
+      bus.add(wh);
+    }
+    bus.position.set(2.45, 0, -2.35);
+    bus.rotation.y = -0.28;
+    g.add(bus);
+  } else if (setId === "exterior-street" && opts.airportExit) {
+    // Xi'an Airport Arrivals & Exit Terminal Plaza (open sidewalk, zero actor collisions)
+    const walkMat = makePaintedMaterial({ color: "#dcd7cc", pattern: "concrete", seed: "apwalk", roughness: 0.82, repeat: [4, 4] });
+    const roadMat = makePaintedMaterial({ color: "#343b46", pattern: "asphalt", seed: "aproad", roughness: 0.88, repeat: [4, 4] });
+    const wallMat = makePaintedMaterial({ color: "#cbd5e1", pattern: "metal-panel", seed: "apterm", roughness: 0.4, metalness: 0.25 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: "#9fd6f5", roughness: 0.15, metalness: 0.55 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: "#64748b", roughness: 0.3, metalness: 0.7 });
+    const taxiYellow = makePaintedMaterial({ color: "#f5b818", seed: "aptaxi", roughness: 0.35 });
+
+    g.add(boxMesh(16, 0.2, 10, walkMat, [0, -0.1, -1.2], [0, 0, 0], false, true));
+    g.add(boxMesh(16, 0.2, 8, roadMat, [0, -0.14, 4.4], [0, 0, 0], false, true));
+    g.add(boxMesh(16, 0.12, 0.24, makePaintedMaterial({ color: "#f5c518", seed: "curb" }), [0, 0.0, 1.85]));
+    g.add(boxMesh(9.2, 4.2, 0.4, wallMat, [0, 2.1, -2.55]));
+    g.add(boxMesh(6.2, 0.22, 1.75, steelMat, [0, 2.55, -1.75]));
+    for (const gx of [-2.2, 0, 2.2]) {
+      g.add(boxMesh(1.85, 2.2, 0.08, glassMat, [gx, 1.15, -2.3]));
+    }
+    g.add(signPlane(2.2, 0.52, makeSignTexture("EXIT · ARRIVALS", "XI'AN TERMINAL 3", "#0b4f3a", "#ffffff", "#ffd84a"), [0, 3.05, -1.65]));
+    for (const bx of [-2.1, -0.9, 0.9, 2.1]) {
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.78, 12), makePaintedMaterial({ color: "#f5c518", seed: `bol${bx}` })).translateX(bx).translateY(0.39).translateZ(1.65));
+    }
+    g.add(boxMesh(2.2, 0.72, 1.15, taxiYellow, [1.85, 0.48, 2.85], [0, -0.18, 0]));
+    g.add(boxMesh(1.2, 0.5, 1.05, taxiYellow, [1.85, 1.02, 2.85], [0, -0.18, 0]));
+    g.add(signPlane(0.45, 0.16, makeSignTexture("TAXI", "", "#111827", "#ffd84a", "#ffd84a", 160, 64), [1.85, 1.35, 2.85]));
   } else if (setId === "exterior-street") {
     const roadMat = makePaintedMaterial({ color: "#383e4a", pattern: "asphalt", seed: "road", roughness: 0.85, repeat: [4, 4] });
     const sideMat = makePaintedMaterial({ color: "#ddd8cd", pattern: "concrete", seed: "sidewalk", roughness: 0.85, repeat: [4, 4] });
@@ -1121,6 +1427,18 @@ export function buildSet(
       g.add(boxMesh(0.24, 0.08, 0.08, new THREE.MeshBasicMaterial({ color: "#e63946" }), [x, 2.42 - Math.pow(i / 8, 1.8) * 1.95, -0.85]));
     }
     g.add(signPlane(2.3, 0.46, makeSignTexture("4.45x ERROR", "TINY PUFF -> HUGE MISS", "#121a2d", "#ffd84a", "#e63946"), [-0.1, 3.55, -1.0]));
+  } else if (setId === "cross-section" && opts.legalBoard) {
+    const wallMat = makePaintedMaterial({ color: "#293f66", pattern: "metal-panel", seed: "legalwall", roughness: 0.55, repeat: [4, 2] });
+    const floorMat = makePaintedMaterial({ color: "#364d75", pattern: "tile", seed: "legalfl", roughness: 0.4, repeat: [4, 4] });
+    g.add(boxMesh(9.0, 0.2, 8.0, floorMat, [0, -0.1, 0], [0, 0, 0], false, true));
+    g.add(boxMesh(9.0, 5.0, 0.25, wallMat, [0, 2.5, -2.0], [0, 0, 0], false, true));
+    g.add(boxMesh(0.25, 5.0, 8.0, wallMat, [-3.6, 2.5, 0], [0, 0, 0], false, true));
+    g.add(boxMesh(0.25, 5.0, 8.0, wallMat, [3.6, 2.5, 0], [0, 0, 0], false, true));
+    const fill = new THREE.PointLight("#fff2d6", 12, 14);
+    fill.position.set(0, 2.8, 2.2);
+    g.add(fill);
+    g.add(buildProp({ type: "table", pos: [0, 0, -0.8], color: "#526587" }, shotLocalTime, frameIndex));
+    g.add(signPlane(1.88, 0.42, makeSignTexture(String(opts.boardTitle ?? "FINE PRINT"), String(opts.boardSub ?? "LOOPHOLE BREAKDOWN"), "#0f172a", "#ffd84a", "#38d6ff"), [0, 2.26, -1.78]));
   } else if (setId === "cross-section") {
     const soilMat = makePaintedMaterial({ color: "#c48436", pattern: "soil-strata", seed: "antfarm", repeat: [2, 1], inkLines: true });
     const streetMat = makePaintedMaterial({ color: "#4d5563", pattern: "concrete", seed: "csstreet" });
@@ -1161,7 +1479,28 @@ export function buildSet(
     g.add(boxMesh(0.2, 4.6, 8.0, wallMat, [-3.4, 2.3, 0], [0, 0, 0], false, true));
     g.add(boxMesh(0.2, 4.6, 8.0, wallMat, [3.4, 2.3, 0], [0, 0, 0], false, true));
 
-    if (setId === "screening-hall") {
+    if (setId === "screening-hall" && opts.tvOnly) {
+      // Warm 1996 retro living-room TV den (replaces dark blue bunker)
+      const warmWall = makePaintedMaterial({ color: "#efe6d2", pattern: "solid", seed: "tvwall", roughness: 0.72 });
+      const wainscot = makePaintedMaterial({ color: "#7d4f2d", pattern: "wood", seed: "tvwain", roughness: 0.6 });
+      const oakFloor = makePaintedMaterial({ color: "#c2925e", pattern: "wood", seed: "tvoak", roughness: 0.5, repeat: [3, 3] });
+      g.add(boxMesh(8.0, 0.22, 8.0, oakFloor, [0, -0.09, 0], [0, 0, 0], false, true));
+      g.add(boxMesh(8.0, 4.6, 0.22, warmWall, [0, 2.3, -2.55], [0, 0, 0], false, true));
+      g.add(boxMesh(8.0, 1.15, 0.25, wainscot, [0, 0.58, -2.52], [0, 0, 0], false, true));
+      const mode = (opts.screenMode as any) ?? "pepsi-ad";
+      const xTex = makeScreenTexture(mode, String(opts.screenLabel ?? "7,000,000 PEPSI POINTS"), shotLocalTime);
+      // Retro wood-grain CRT console + V-shaped rabbit-ear antennas
+      g.add(boxMesh(2.95, 1.78, 0.26, wainscot, [0, 1.95, -2.18]));
+      g.add(boxMesh(2.76, 1.6, 0.1, makePaintedMaterial({ color: "#1d222b", seed: "tvbezel" }), [0, 1.95, -2.08]));
+      const xScr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.46), new THREE.MeshBasicMaterial({ map: xTex }));
+      xScr.position.set(0, 1.95, -2.01);
+      g.add(xScr);
+      const antMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", metalness: 0.8, roughness: 0.2 });
+      g.add(boxMesh(0.03, 0.48, 0.03, antMat, [-0.22, 3.0, -2.18], [0, 0, 0.46]));
+      g.add(boxMesh(0.03, 0.48, 0.03, antMat, [0.22, 3.0, -2.18], [0, 0, -0.46]));
+      g.add(boxMesh(3.15, 0.72, 0.72, wainscot, [0, 0.36, -2.0], [0, 0, 0], true, true));
+      g.add(signPlane(1.75, 0.38, makeSignTexture(String(opts.signTitle ?? "PEPSI STUFF 1996"), String(opts.signSub ?? "TV COMMERCIAL"), "#131c2e", "#ffffff", "#ffd84a"), [0, 3.55, -2.36]));
+    } else if (setId === "screening-hall") {
       // X-ray tunnel + conveyor belt + huge monitor
       const machMat = makePaintedMaterial({ color: "#f0f4f8", pattern: "metal-panel", seed: "xraym", roughness: 0.3 });
       g.add(boxMesh(1.4, 1.35, 1.1, machMat, [-0.55, 0.68, -0.4]));
@@ -1191,10 +1530,31 @@ export function buildSet(
         g.add(signPlane(0.95, 0.34, makeSignTexture("DENVER", "IMPERIAL (lbf·s)", "#2d1e14", "#ffd84a", "#f28a2e"), [-0.88, 2.55, -2.42]));
         g.add(signPlane(0.95, 0.34, makeSignTexture("PASADENA", "METRIC (N·s)", "#111c2d", "#38d6ff", "#2f5fd0"), [0.88, 2.55, -2.42]));
       }
+    } else if (setId === "office-room" && opts.securityLane) {
+      const xRayMat = makePaintedMaterial({ color: "#dce3ec", pattern: "metal-panel", seed: "xraysec", roughness: 0.38 });
+      const darkBelt = makePaintedMaterial({ color: "#2d3748", pattern: "metal-panel", seed: "secbelt", roughness: 0.6 });
+      const brass = new THREE.MeshStandardMaterial({ color: "#eab308", roughness: 0.25, metalness: 0.78 });
+      g.add(buildProp({ type: "security-arch", pos: [0, 0, -0.45], label: String(opts.archLabel ?? "SECURITY") }, shotLocalTime, frameIndex));
+      g.add(boxMesh(1.1, 1.25, 1.0, xRayMat, [-1.75, 0.62, -0.45]));
+      g.add(boxMesh(0.85, 0.16, 2.4, darkBelt, [-1.75, 0.64, -0.45]));
+      g.add(buildProp({ type: "crate", pos: [-1.75, 0.72, 0.35], scale: 0.55, color: "#3b82f6" }, shotLocalTime, frameIndex));
+      for (const sz of [-0.9, 0.1]) {
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.96, 10), brass).translateX(1.38).translateY(0.48).translateZ(sz));
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.05, 14), brass).translateX(1.38).translateY(0.025).translateZ(sz));
+      }
+      g.add(boxMesh(0.05, 0.05, 1.0, makePaintedMaterial({ color: "#b8262b", seed: "secrope" }), [1.38, 0.86, -0.4]));
+      g.add(signPlane(2.15, 0.44, makeSignTexture(String(opts.signTitle ?? "TERMINAL 3 · SECURITY"), String(opts.signSub ?? "FIRST CLASS FAST TRACK"), "#0f172a", "#ffd84a", "#38d6ff"), [0, 3.02, -2.42]));
+      const scrTex = makeScreenTexture((opts.screenMode as any) ?? "checkin-pass", String(opts.screenLabel ?? "XI'AN · VIP LANE"), shotLocalTime);
+      g.add(boxMesh(1.8, 1.05, 0.08, makePaintedMaterial({ color: "#151d2b", seed: "secscr" }), [1.75, 2.15, -2.44]));
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.68, 0.94), new THREE.MeshBasicMaterial({ map: scrTex }));
+      scr.position.set(1.75, 2.15, -2.39);
+      g.add(scr);
     } else {
       // office-room
       g.add(buildProp({ type: "desk", pos: [0, 0, -0.8], color: "#8c5c38" }, shotLocalTime, frameIndex));
-      g.add(buildProp({ type: "mug", pos: [0.65, 0.8, -0.88], color: "#d9342b" }, shotLocalTime, frameIndex));
+      if (!opts.noMug) {
+        g.add(buildProp({ type: "mug", pos: [0.65, 0.8, -0.88], color: "#d9342b" }, shotLocalTime, frameIndex));
+      }
       if (opts.screenMode) {
         const scrTex = makeScreenTexture(opts.screenMode as any, String(opts.screenLabel ?? "SM_FORCES"), shotLocalTime);
         g.add(boxMesh(2.2, 1.38, 0.1, makePaintedMaterial({ color: "#192238", seed: "offscr2" }), [0, 2.35, -2.42]));
@@ -1205,6 +1565,59 @@ export function buildSet(
         g.add(signPlane(1.5, 0.62, makeSignTexture(String(opts.signTitle ?? "OPERATIONS"), String(opts.signSub ?? "SECTOR 4"), "#f8fafc", "#231a17", "#2f5fd0"), [0, 2.45, -2.45]));
       }
     }
+  } else if (setId === "executive-boardroom" && opts.vipLounge) {
+    const oakFloor = makePaintedMaterial({ color: "#a87444", pattern: "wood", seed: "vipfl", roughness: 0.45, repeat: [4, 4] });
+    const rugMat = makePaintedMaterial({ color: "#7f1d2b", pattern: "carpet", seed: "viprug", roughness: 0.85, repeat: [2, 3] });
+    const woodWall = makePaintedMaterial({ color: "#4d2c1a", pattern: "wood", seed: "vipwall", roughness: 0.6, repeat: [3, 2] });
+    const velvet = makePaintedMaterial({ color: "#8c1d2e", pattern: "solid", seed: "vipvelv", roughness: 0.72 });
+    const brass = new THREE.MeshStandardMaterial({ color: "#eab308", roughness: 0.22, metalness: 0.82 });
+
+    g.add(boxMesh(8.8, 0.2, 8.8, oakFloor, [0, -0.1, 0], [0, 0, 0], false, true));
+    g.add(boxMesh(2.6, 0.02, 5.2, rugMat, [-0.55, 0.01, 0.15], [0, 0, 0], false, true));
+    g.add(boxMesh(8.8, 1.05, 0.22, woodWall, [0, 0.52, -2.6], [0, 0, 0], false, true));
+    g.add(boxMesh(8.8, 1.1, 0.22, woodWall, [0, 4.15, -2.6], [0, 0, 0], false, true));
+    g.add(boxMesh(2.2, 2.6, 0.22, woodWall, [-3.3, 2.35, -2.6], [0, 0, 0], false, true));
+    g.add(boxMesh(2.2, 2.6, 0.22, woodWall, [3.3, 2.35, -2.6], [0, 0, 0], false, true));
+    g.add(boxMesh(0.22, 4.8, 8.8, woodWall, [-4.0, 2.4, 0], [0, 0, 0], false, true));
+    g.add(boxMesh(0.22, 4.8, 8.8, woodWall, [4.0, 2.4, 0], [0, 0, 0], false, true));
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(11, 6), new THREE.MeshBasicMaterial({ color: "#b8daf8" }));
+    sky.position.set(0, 2.4, -6.2);
+    g.add(sky);
+    // Painted distant airport control tower & bright white cloud puffs
+    g.add(boxMesh(0.32, 1.35, 0.32, makePaintedMaterial({ color: "#8fa2b8", seed: "twr" }), [1.65, 1.75, -5.1]));
+    g.add(boxMesh(0.68, 0.28, 0.45, makePaintedMaterial({ color: "#334155", seed: "twrcap" }), [1.65, 2.52, -5.1]));
+    for (const [cx, cy] of [[-1.3, 2.95], [0.25, 3.15], [1.55, 3.0]]) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4, 12, 10),
+        new THREE.MeshBasicMaterial({ color: "#f8fafc", transparent: true, opacity: 0.9 })
+      );
+      puff.scale.set(1.9, 0.52, 0.5);
+      puff.position.set(cx, cy, -5.6);
+      g.add(puff);
+    }
+
+    g.add(buildProp({ type: "buffet-counter", pos: [-1.85, 0, -1.35], label: "VIP BUFFET · FREE" }, shotLocalTime, frameIndex));
+
+    g.add(boxMesh(1.42, 0.44, 0.46, velvet, [0.55, 0.22, -1.06]));
+    g.add(boxMesh(1.42, 0.72, 0.18, velvet, [0.55, 0.74, -1.24]));
+    g.add(boxMesh(1.44, 0.06, 0.18, brass, [0.55, 1.12, -1.24]));
+    g.add(boxMesh(1.18, 0.07, 0.56, makePaintedMaterial({ color: "#f4efe4", pattern: "tile", seed: "viptab", roughness: 0.25 }), [0.55, 0.74, -0.26]));
+    g.add(boxMesh(0.1, 0.72, 0.1, brass, [0.55, 0.36, -0.26]));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.04, 16), brass).translateX(0.55).translateY(0.02).translateZ(-0.26));
+    g.add(buildProp({ type: "noodle-bowl", pos: [0.32, 0.775, -0.26] }, shotLocalTime, frameIndex));
+    g.add(buildProp({ type: "london-lunch", pos: [0.78, 0.775, -0.28], scale: 0.72 }, shotLocalTime, frameIndex));
+    g.add(buildProp({ type: "mug", pos: [0.58, 0.775, -0.08], scale: 0.75, color: "#f59e0b" }, shotLocalTime, frameIndex));
+
+    for (const [lx, lz] of [[-1.7, -1.1], [0.55, -0.28]]) {
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.4, 8), brass).translateX(lx).translateY(3.7).translateZ(lz));
+      g.add(new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 16, 1, true), brass).translateX(lx).translateY(2.96).translateZ(lz));
+    }
+    g.add(signPlane(1.75, 0.38, makeSignTexture(String(opts.suiteTitle ?? "VIP LOUNGE"), String(opts.suiteSub ?? "FIRST CLASS ONLY"), "#1a120e", "#ffd84a", "#f4b942"), [0.25, 2.55, -2.42]));
+    const monTex = makeScreenTexture((opts.screenMode as any) ?? "vip-lounge-menu", String(opts.screenLabel ?? "FIRST CLASS · BUFFET"), shotLocalTime);
+    g.add(boxMesh(1.55, 0.98, 0.1, makePaintedMaterial({ color: "#1c222b", seed: "vipmon" }), [-2.35, 2.25, -2.42]));
+    const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.86), new THREE.MeshBasicMaterial({ map: monTex }));
+    mon.position.set(-2.35, 2.25, -2.36);
+    g.add(mon);
   } else if (setId === "executive-boardroom") {
     const woodWall = makePaintedMaterial({ color: "#5e3c26", pattern: "wood", seed: "execwall", roughness: 0.65, repeat: [3, 2] });
     const carpet = makePaintedMaterial({ color: "#21334f", pattern: "carpet", seed: "execcarp", roughness: 0.82, repeat: [4, 4] });
@@ -1230,14 +1643,14 @@ export function buildSet(
     g.add(buildProp({ type: "desk", pos: [0, 0, -0.55], color: "#7a4728" }, shotLocalTime, frameIndex));
     g.add(boxMesh(1.42, 0.56, 0.06, deskWood, [0, 0.44, -0.22]));
     g.add(boxMesh(1.62, 0.04, 0.82, trim, [0, 0.76, -0.55]));
-    g.add(signPlane(0.62, 0.2, makeSignTexture("CEO · 1981", "SKYLINE AIR", "#1b222c", "#f5c518", "#f5c518", 256, 96), [0, 0.54, -0.18]));
+    g.add(signPlane(0.62, 0.2, makeSignTexture(String(opts.plaqueTitle ?? "CEO · 1981"), String(opts.plaqueSub ?? "SKYLINE AIR"), "#1b222c", "#f5c518", "#f5c518", 256, 96), [0, 0.54, -0.18]));
     // Wall monitor showing cash crisis / airline loss
-    const monTex = makeScreenTexture(opts.crisis ? "airline-loss" : "alert", String(opts.screenLabel ?? "Q4 CASH FLOW: CRITICAL"), shotLocalTime);
+    const monTex = makeScreenTexture((opts.screenMode as any) ?? (opts.crisis ? "airline-loss" : "alert"), String(opts.screenLabel ?? "Q4 CASH FLOW: CRITICAL"), shotLocalTime);
     g.add(boxMesh(1.85, 1.15, 0.1, makePaintedMaterial({ color: "#1c222b", seed: "execmon" }), [-2.55, 2.35, -2.42]));
     const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 1.02), new THREE.MeshBasicMaterial({ map: monTex }));
     mon.position.set(-2.55, 2.35, -2.36);
     g.add(mon);
-    g.add(signPlane(1.5, 0.42, makeSignTexture("SKYLINE AIRLINES", "EXECUTIVE SUITE", "#141d2e", "#ffffff", "#f5c518"), [2.45, 2.75, -2.45]));
+    g.add(signPlane(1.5, 0.42, makeSignTexture(String(opts.suiteTitle ?? "SKYLINE AIRLINES"), String(opts.suiteSub ?? "EXECUTIVE SUITE"), "#141d2e", "#ffffff", "#f5c518"), [2.45, 2.75, -2.45]));
   } else if (setId === "airport-gate") {
     const floorMat = makePaintedMaterial({ color: "#e8edf2", secondaryColor: "#263142", pattern: "checker", seed: "gatefl", roughness: 0.28, repeat: [4, 4] });
     const wallMat = makePaintedMaterial({ color: "#3b5675", pattern: "metal-panel", seed: "gatewall", roughness: 0.48, repeat: [4, 2] });
@@ -1251,13 +1664,18 @@ export function buildSet(
     // Gate doorway + check-in desk + departure board (compact 9:16-safe framing)
     g.add(boxMesh(1.25, 2.45, 0.16, makePaintedMaterial({ color: "#1d2738", pattern: "metal-panel", seed: "gatedoor" }), [1.15, 1.22, -2.42]));
     g.add(signPlane(1.18, 0.36, makeSignTexture(String(opts.gateLabel ?? "GATE B12"), "FIRST CLASS · LONDON", "#0f172a", "#f5c518", "#38d6ff"), [1.15, 2.75, -2.44]));
-    const depTex = makeScreenTexture("telemetry", String(opts.boardLabel ?? "FLT 104 · BOARDING NOW"), shotLocalTime);
+    const depTex = makeScreenTexture((opts.screenMode as any) ?? "telemetry", String(opts.boardLabel ?? "FLT 104 · BOARDING NOW"), shotLocalTime);
     g.add(boxMesh(2.05, 1.15, 0.1, makePaintedMaterial({ color: "#151d2b", seed: "depb" }), [-0.72, 2.45, -2.44]));
     const dep = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.02), new THREE.MeshBasicMaterial({ map: depTex }));
     dep.position.set(-0.72, 2.45, -2.37);
     g.add(dep);
     // Check-in podium + velvet rope stanchions
     g.add(buildProp({ type: "desk", pos: [-0.95, 0, -0.95], color: "#2b3d59" }, shotLocalTime, frameIndex));
+    if (opts.xianCounter) {
+      g.add(boxMesh(0.46, 0.34, 0.05, makePaintedMaterial({ color: "#151d2b", seed: "cntmon" }), [-1.25, 0.98, -0.98], [0, 0.25, 0]));
+      g.add(boxMesh(0.24, 0.05, 0.18, makePaintedMaterial({ color: "#1d4ed8", seed: "scan" }), [-0.62, 0.825, -0.82]));
+      g.add(boxMesh(0.18, 0.025, 0.14, makePaintedMaterial({ color: "#b8262b", seed: "passp" }), [-0.92, 0.815, -0.78]));
+    }
     for (const sx of [0.35, 1.35]) {
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.95, 10), brass).translateX(sx).translateY(0.47).translateZ(0.35));
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.05, 14), brass).translateX(sx).translateY(0.025).translateZ(0.35));
@@ -1292,14 +1710,24 @@ export function buildSet(
     g.add(buildProp({ type: "first-class-seat", pos: [0.62, 0, -0.65], color: "#1b365d" }, shotLocalTime, frameIndex));
     g.add(signPlane(1.4, 0.34, makeSignTexture("FIRST CLASS", "CABIN 1A · 1B", "#0f172a", "#f5c518", "#f5c518"), [0, 2.88, -2.06]));
   } else if (setId === "skyline-exterior") {
-    // Open sky + layered 3D cloud deck below (clean horizon, zero distracting background boxes)
-    const cloudMat = makePaintedMaterial({ color: "#f8fafc", seed: "clouds", roughness: 0.92 });
-    for (let c = 0; c < 14; c++) {
-      const cx = ((c - 7) * 1.4 - ((shotLocalTime * 1.1) % 2.8));
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.95 + (c % 3) * 0.35, 14, 12), cloudMat);
-      puff.scale.set(1.8, 0.55, 1.2);
-      puff.position.set(cx, -1.45 - (c % 2) * 0.25, -1.8 - (c % 3) * 1.4);
-      g.add(puff);
+    if (opts.tarmac) {
+      const apronMat = makePaintedMaterial({ color: "#4c5460", pattern: "concrete", seed: "tarmac", roughness: 0.88, repeat: [4, 4] });
+      g.add(boxMesh(18, 0.24, 16, apronMat, [0, -0.12, -1.0], [0, 0, 0], false, true));
+      for (let s = -4; s <= 4; s += 2) {
+        g.add(boxMesh(1.1, 0.02, 0.14, makePaintedMaterial({ color: "#f5c518", seed: `tline${s}` }), [s, 0.01, -0.45]));
+      }
+      g.add(boxMesh(10, 2.4, 1.2, makePaintedMaterial({ color: "#94a3b8", pattern: "metal-panel", seed: "termbg" }), [-1.2, 1.2, -5.2]));
+      g.add(boxMesh(8.4, 1.1, 0.1, new THREE.MeshBasicMaterial({ color: "#93c5fd" }), [-1.2, 1.5, -4.55]));
+    } else {
+      // Open sky + layered 3D cloud deck below (clean horizon, zero distracting background boxes)
+      const cloudMat = makePaintedMaterial({ color: "#f8fafc", seed: "clouds", roughness: 0.92 });
+      for (let c = 0; c < 14; c++) {
+        const cx = ((c - 7) * 1.4 - ((shotLocalTime * 1.1) % 2.8));
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.95 + (c % 3) * 0.35, 14, 12), cloudMat);
+        puff.scale.set(1.8, 0.55, 1.2);
+        puff.position.set(cx, -1.45 - (c % 2) * 0.25, -1.8 - (c % 3) * 1.4);
+        g.add(puff);
+      }
     }
 
     // Stylized sculpted 3D commercial jetliner (Lathe fuselage, cockpit visor, swept tapered wings + winglets, swept tail, twin jet engines)
@@ -1442,8 +1870,13 @@ export function buildSet(
     }
 
     plane.scale.setScalar(0.64);
-    plane.position.set(0.0, 1.38 + Math.sin(shotLocalTime * 1.4) * 0.08, -0.35);
-    plane.rotation.set(0.11, 0.46, 0.09);
+    if (opts.tarmac) {
+      plane.position.set(0.65, 0.42, -1.95);
+      plane.rotation.set(0.02, 0.55, 0.0);
+    } else {
+      plane.position.set(0.0, 1.38 + Math.sin(shotLocalTime * 1.4) * 0.08, -0.35);
+      plane.rotation.set(0.11, 0.46, 0.09);
+    }
     g.add(plane);
     if (opts.banner) {
       g.add(signPlane(2.1, 0.48, makeSignTexture(String(opts.banner), String(opts.bannerSub ?? "SKYLINE AIR"), "#162032", "#f5c518", "#38d6ff"), [0, 2.86, -1.2]));
@@ -1462,10 +1895,12 @@ export function buildSet(
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 1.78), new THREE.MeshBasicMaterial({ map: scrTex }));
     scr.position.set(0, 2.35, -2.35);
     g.add(scr);
-    g.add(signPlane(2.4, 0.36, makeSignTexture("REVENUE INTEGRITY", "INTERNAL AUDIT", "#0b111e", "#ffffff", "#e63946"), [0, 3.62, -2.44]));
+    g.add(signPlane(2.4, 0.36, makeSignTexture(String(opts.signTitle ?? "REVENUE INTEGRITY"), String(opts.signSub ?? "INTERNAL AUDIT"), "#0b111e", "#ffffff", "#e63946"), [0, 3.62, -2.44]));
     g.add(buildProp({ type: "desk", pos: [0, 0, -0.95], color: "#2d3a52" }, shotLocalTime, frameIndex));
-    for (let b = 0; b < 5; b++) {
-      g.add(boxMesh(0.32, 0.08, 0.24, makePaintedMaterial({ color: b % 2 ? "#e63946" : "#f8fafc", seed: `ab${b}` }), [-0.55, 0.84 + b * 0.082, -0.95]));
+    if (!opts.hideBinders) {
+      for (let b = 0; b < 5; b++) {
+        g.add(boxMesh(0.32, 0.08, 0.24, makePaintedMaterial({ color: b % 2 ? "#e63946" : "#f8fafc", seed: `ab${b}` }), [-0.55, 0.84 + b * 0.082, -0.95]));
+      }
     }
   } else if (setId === "courtroom") {
     const wood = makePaintedMaterial({ color: "#6e472b", pattern: "wood", seed: "courtwood", roughness: 0.58, repeat: [3, 2] });

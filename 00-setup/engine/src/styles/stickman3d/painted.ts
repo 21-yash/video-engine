@@ -480,9 +480,15 @@ export function makeDishTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/** Creates a crisp high-contrast upright NASA contract texture readable in 9:16. */
-export function makeContractTexture(title: string, sub: string): THREE.CanvasTexture {
-  const key = `contract-v2|${title}|${sub}`;
+/** Creates a crisp high-contrast upright contract texture readable in 9:16. */
+export function makeContractTexture(
+  title: string,
+  sub: string,
+  detail = "NEWTON-SECONDS (N·s)",
+  stamp = "NO IMPERIAL",
+  footer = "SOFTWARE INTERFACE SPEC"
+): THREE.CanvasTexture {
+  const key = `contract-v3|${title}|${sub}|${detail}|${stamp}|${footer}`;
   const hit = texCache.get(key);
   if (hit) return hit.map;
 
@@ -493,14 +499,14 @@ export function makeContractTexture(title: string, sub: string): THREE.CanvasTex
   ctx.fillStyle = "#f4efe4";
   ctx.fillRect(0, 0, w, h);
 
-  // Red NASA contract header bar
+  // Red contract header bar
   ctx.fillStyle = "#b8262b";
   ctx.fillRect(18, 18, w - 36, 92);
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `900 32px ${T.font.sign}`;
-  ctx.fillText(sub || "NASA MCO-98", w / 2, 64, w - 60);
+  ctx.fillText(sub || "CONTRACT LAW", w / 2, 64, w - 60);
 
   // Crisp black outer border
   ctx.strokeStyle = "#231a17";
@@ -515,12 +521,12 @@ export function makeContractTexture(title: string, sub: string): THREE.CanvasTex
   ctx.strokeRect(36, 142, w - 72, 236);
 
   ctx.fillStyle = "#ffd84a";
-  ctx.font = `900 54px ${T.font.sign}`;
-  ctx.fillText("METRIC ONLY", w / 2, 218, w - 100);
+  ctx.font = `900 50px ${T.font.sign}`;
+  ctx.fillText(title || "METRIC ONLY", w / 2, 218, w - 100);
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = `900 30px ${T.font.mono}`;
-  ctx.fillText("NEWTON-SECONDS (N·s)", w / 2, 305, w - 100);
+  ctx.font = `900 28px ${T.font.mono}`;
+  ctx.fillText(detail, w / 2, 305, w - 100);
 
   // Red warning stamp
   ctx.save();
@@ -530,8 +536,8 @@ export function makeContractTexture(title: string, sub: string): THREE.CanvasTex
   ctx.lineWidth = 8;
   ctx.strokeRect(-165, -42, 330, 84);
   ctx.fillStyle = "#d9342b";
-  ctx.font = `900 34px ${T.font.sign}`;
-  ctx.fillText("NO IMPERIAL", 0, 2);
+  ctx.font = `900 32px ${T.font.sign}`;
+  ctx.fillText(stamp, 0, 2, 310);
   ctx.restore();
 
   // Signature line
@@ -543,7 +549,7 @@ export function makeContractTexture(title: string, sub: string): THREE.CanvasTex
   ctx.stroke();
   ctx.fillStyle = "#475569";
   ctx.font = `700 20px ${T.font.mono}`;
-  ctx.fillText("SOFTWARE INTERFACE SPEC", w / 2, 555);
+  ctx.fillText(footer, w / 2, 555, w - 100);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -568,7 +574,15 @@ export function makeScreenTexture(
     | "mars-arrival"
     | "mars-loss49"
     | "mars-crash"
-    | "mars-loss",
+    | "mars-loss"
+    | "pepsi-ad"
+    | "pepsi-ad-700m"
+    | "legal-rule"
+    | "vip-lounge-menu"
+    | "checkin-pass"
+    | "alarm-300"
+    | "date-flip"
+    | "rule-audit",
   label: string,
   t: number
 ): THREE.CanvasTexture {
@@ -907,6 +921,176 @@ export function makeScreenTexture(
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 19px ${T.font.mono}`;
     ctx.fillText("MARS CLIMATE ORBITER · LOST", 256, 290, 400);
+  } else if (mode === "pepsi-ad" || mode === "pepsi-ad-700m") {
+    const is700m = mode === "pepsi-ad-700m";
+    ctx.fillStyle = "#0b245b";
+    ctx.fillRect(0, 0, 512, 320);
+    // Retro diagonal red/white/blue 1996 TV commercial stripes
+    ctx.fillStyle = "#d9232e";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(290, 0);
+    ctx.lineTo(185, 320);
+    ctx.lineTo(0, 320);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 0, 512, 46);
+    ctx.fillStyle = "#0b245b";
+    ctx.font = `900 22px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText("PEPSI STUFF · 1996 TV SPOT", 256, 30, 460);
+    // Stylized jet silhouette
+    ctx.fillStyle = "#cbd5e1";
+    ctx.beginPath();
+    ctx.moveTo(148, 128);
+    ctx.lineTo(270, 108);
+    ctx.lineTo(364, 128);
+    ctx.lineTo(270, 148);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(236, 78, 28, 100);
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(28, 186, 456, 104);
+    ctx.strokeStyle = is700m ? "#ffd84a" : "#38d6ff";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(28, 186, 456, 104);
+    ctx.fillStyle = is700m ? "#ffd84a" : "#ffffff";
+    ctx.font = `900 32px ${T.font.sign}`;
+    ctx.fillText(label || (is700m ? "700,000,000 POINTS" : "7,000,000 PEPSI POINTS"), 256, 224, 430);
+    ctx.fillStyle = is700m ? "#ff4d6d" : "#ffd84a";
+    ctx.font = `900 22px ${T.font.mono}`;
+    ctx.fillText(is700m ? "★ JUST KIDDING! ★" : "HARRIER FIGHTER JET", 256, 266, 420);
+  } else if (mode === "legal-rule") {
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = "#7d4fc9";
+    ctx.fillRect(0, 0, 512, 50);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 21px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText("FEDERAL COURT · 88 F. SUPP. 2d 116", 256, 32, 460);
+    ctx.strokeStyle = "#f4b942";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(30, 74, 452, 148);
+    ctx.fillStyle = "#ffd84a";
+    ctx.font = `900 34px ${T.font.sign}`;
+    ctx.fillText(label || "TV ADS ≠ OFFERS", 256, 134, 420);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = `700 22px ${T.font.mono}`;
+    ctx.fillText("MERELY INVITATIONS TO DEAL", 256, 186, 420);
+    ctx.fillStyle = "#e63946";
+    ctx.font = `900 24px ${T.font.sign}`;
+    ctx.fillText("CLAIM DISMISSED", 256, 274, 420);
+  } else if (mode === "vip-lounge-menu") {
+    ctx.fillStyle = "#1a120e";
+    ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = "#b8862d";
+    ctx.fillRect(0, 0, 512, 54);
+    ctx.fillStyle = "#1a120e";
+    ctx.font = `900 22px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText(label || "VIP LOUNGE · FIRST CLASS", 256, 34, 460);
+    ctx.strokeStyle = "#f4b942";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(26, 72, 460, 224);
+    ctx.fillStyle = "#ffd84a";
+    ctx.font = `900 32px ${T.font.sign}`;
+    ctx.fillText("COMPLIMENTARY BUFFET", 256, 122, 420);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = `700 22px ${T.font.mono}`;
+    ctx.fillText("HOT NOODLES · ROAST · FRUIT", 256, 178, 420);
+    ctx.fillStyle = "#38d6ff";
+    ctx.font = `900 24px ${T.font.sign}`;
+    ctx.fillText("UNLIMITED CHANGES · ¥0 FEE", 256, 240, 420);
+  } else if (mode === "checkin-pass") {
+    ctx.fillStyle = "#0d1a2e";
+    ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(0, 0, 512, 50);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 22px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText(label || "XI'AN TERMINAL · MU-2101", 256, 32, 460);
+    ctx.fillStyle = "#172742";
+    ctx.fillRect(32, 72, 448, 138);
+    ctx.strokeStyle = "#38d6ff";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(32, 72, 448, 138);
+    ctx.fillStyle = "#2ec4b6";
+    ctx.font = `900 36px ${T.font.sign}`;
+    ctx.fillText("CHECKED IN · 1A", 256, 126, 410);
+    ctx.fillStyle = "#ffd84a";
+    ctx.font = `800 22px ${T.font.mono}`;
+    ctx.fillText("LOUNGE ACCESS: GRANTED", 256, 178, 410);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = `700 20px ${T.font.mono}`;
+    ctx.fillText("FULLY REFUNDABLE FIRST CLASS", 256, 268, 420);
+  } else if (mode === "alarm-300") {
+    const redOn = pulse > 0.35;
+    ctx.fillStyle = "#16070b";
+    ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = redOn ? "#e63946" : "#8c1d24";
+    ctx.fillRect(0, 0, 512, 54);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 23px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText(label || "TICKET ANOMALY ALERT", 256, 35, 450);
+    ctx.fillStyle = "#ffd84a";
+    ctx.font = `900 52px ${T.font.mono}`;
+    ctx.fillText("300+ CHANGES", 256, 136, 420);
+    ctx.fillStyle = "#ff4d6d";
+    ctx.font = `900 30px ${T.font.sign}`;
+    ctx.fillText("FLIGHTS BOARDED: 0", 256, 206, 420);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 20px ${T.font.mono}`;
+    ctx.fillText("SAME TICKET · DAILY LOUNGE SCAN", 256, 272, 430);
+  } else if (mode === "date-flip") {
+    ctx.fillStyle = "#0b1526";
+    ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = "#162a4a";
+    ctx.fillRect(0, 0, 512, 48);
+    ctx.fillStyle = "#38d6ff";
+    ctx.font = `900 21px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText(label || "REBOOKING COUNTER · MU-2101", 256, 31, 450);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(36, 80, 186, 128);
+    ctx.fillRect(290, 80, 186, 128);
+    ctx.strokeStyle = "#ffd84a";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(290, 80, 186, 128);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = `900 30px ${T.font.sign}`;
+    ctx.fillText("TODAY", 129, 154, 160);
+    ctx.fillStyle = "#ffd84a";
+    ctx.font = `900 34px ${T.font.sign}`;
+    ctx.fillText("➜", 256, 152);
+    ctx.fillText("NEXT DAY", 383, 154, 160);
+    ctx.fillStyle = "#2ec4b6";
+    ctx.font = `900 26px ${T.font.mono}`;
+    ctx.fillText("CHANGE FEE: ¥0 (FREE)", 256, 268, 420);
+  } else if (mode === "rule-audit") {
+    ctx.fillStyle = "#0d1626";
+    ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = "#2ec4b6";
+    ctx.fillRect(0, 0, 512, 50);
+    ctx.fillStyle = "#0a111f";
+    ctx.font = `900 22px ${T.font.sign}`;
+    ctx.textAlign = "center";
+    ctx.fillText(label || "CONTRACT AUDIT // FARE RULES", 256, 32, 450);
+    ctx.strokeStyle = "#2ec4b6";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(32, 74, 448, 146);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 30px ${T.font.sign}`;
+    ctx.fillText("CHANGES: UNLIMITED", 256, 126, 410);
+    ctx.fillStyle = "#ffd84a";
+    ctx.font = `900 28px ${T.font.sign}`;
+    ctx.fillText("REFUND: 100% FULL", 256, 182, 410);
+    ctx.fillStyle = "#2ec4b6";
+    ctx.font = `900 26px ${T.font.mono}`;
+    ctx.fillText("RULES BROKEN: ZERO", 256, 272, 420);
   } else {
     // telemetry
     ctx.fillStyle = "#0b1326";

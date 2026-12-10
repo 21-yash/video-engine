@@ -63,8 +63,9 @@ Check loudness (`-16..-18 LUFS`): `ffmpeg -i $PUB/mix.wav -af loudnorm=print_for
 ## 8 Final Render, QA Gate, Credits & Publishing Kit
 1. Render: `cd $E && bash ../tools/render_long.sh <Comp> ../../$EXP/<slug>.mp4 public/<slug>/mix.wav 30` (keeps `.chunks/` by default for fast partial fixes).
 2. Inspect contact sheets (`contact_sheets.py` at `--fps 0.5`), verify `ffprobe` duration.
-3. Run `qa.py` (`python3 00-setup/tools/diorama/qa.py $EXP/<slug>.mp4 ...`); list all QA and visual flaws in chat and **ask the user** if they want to patch/re-render before final sign-off (never silently re-render the full video). When fixing specific shots, use `bash ../tools/patch_video.sh <Comp> ../../$EXP/<slug>.mp4 public/<slug>/mix.wav <t0> <t1>` instead of re-rendering the entire film. Clean `.chunks/` only after user gives the green flag.
+3. Run `qa.py` (`python3 00-setup/tools/qa.py $EXP/<slug>.mp4 ...`); list all QA and visual flaws in chat and **ask the user** if they want to patch/re-render before final sign-off (never silently re-render the full video). When fixing specific shots, use `bash ../tools/patch_video.sh <Comp> ../../$EXP/<slug>.mp4 public/<slug>/mix.wav <t0> <t1>` instead of re-rendering the entire film. Clean `.chunks/` only after user gives the green flag.
 4. Copy `$V/vo/voiceover-trimmed.mp3` -> `$EXP/<slug>-voiceover-trimmed.mp3`.
-5. Write `$EXP/<slug>-credits.txt` (factual/story sources).
-6. Write `$EXP/<slug>-publish.md` (3 Titles, Description, Chapters, Hashtags, Tags, Pinned Comment, Thumbnail/Cover Concept) and display it in the final reply.
-7. Update `$V/STATUS.md`, `02-videos/STATUS.md`, and `02-videos/_ledger-stickman3d.md`.
+5. Render **style-engine thumbnail** (`<PascalSlug>Thumb` in `$E/src/Root.tsx` -> `$EXP/<slug>-thumbnail.jpg`: `1920x1080`/`1280x720` for 16:9, `1080x1920` center `1:1`/`4:5` grid-safe for 9:16) using the Three.js stickman3d world with eye-catchy cover typography (zero `Stickman3DCaptions`), and inspect it visually.
+6. Write `$EXP/<slug>-credits.txt` (factual/story sources).
+7. Write `$EXP/<slug>-publish.md` with dedicated **YouTube** (3 Titles, Description, Chapters, Hashtags, Tags) and **Instagram Reels** (hook-first Caption, 5–8 Hashtags, Cover crop note for `<slug>-thumbnail.jpg`) sections plus Pinned Comment & Cover Concept, and display it in the final reply.
+8. Update `$V/STATUS.md`, `02-videos/STATUS.md`, and `02-videos/_ledger-stickman3d.md`.
