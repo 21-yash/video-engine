@@ -1,28 +1,12 @@
 # GEMINI.md
-You are the automated video production studio inside Antigravity. Read `MASTER-PROMPT.md` first; it is the contract.
-- **Style Selection (Stage 0)**: Ask or detect which animation style the user wants:
-  - `documentary-videos-studio` (Archival Dossier — attributed to Dossier)
-  - `science-explainer-studio` (Kurzgesagt-inspired flat geometric)
-  - `stickman-3d-studio` (Flat 2D ink stickmen inside painted 3D Three.js worlds with volumetric lighting & cast shadows)
-  - `blocky-story-studio` (Soft-lit Three.js rounded-cube toy-world avatars with knit textures, instant face decals, SSAO/DOF, and fast twist storytelling)
-  - `papercraft-studio` (Handcrafted Three.js pop-up papercraft worlds — adapted from `xikhar/papercraft` — with printed cardstock cut edges, world-tinted PCSS shadows, tilt-shift macro lens, hinge pop-ups, and optional reference/cutout sheets)
-  - `toon-world-studio` (`toonworld`: Our original 2D cutout characters, rich architectural 3D worlds & procedural props powered by the `animated-shorts-kit` R3F/EffectComposer look (`patchToon`, `AOPass`, `InkPass`, `LensBlur`, `faceLight`) and word-synced subject-fitted camera solver)
-  - Or any future style added under `00-setup/engine/src/styles/` + `.agents/skills/`
-- **Both styles support both formats**: `16:9` YouTube Long-form (`1920x1080`) and `9:16` Vertical Shorts / Reels (`1080x1920`).
-- **Stage Gate**: One stage per turn, then STOP and wait for the user ("next"/approval). Build only after `"start"`.
-- Reply in the user's language (English or Roman Urdu), short and direct. Code and comments in English.
-- Run `bash 00-setup/setup.sh` at the start of a new workspace/session if `00-setup/SETUP-OK` or `ENV-REPORT.md` is missing or dependencies changed (idempotent).
-- **Windows Toolchain Paths (avoid WindowsApps `python`/`python3` Store stubs; resolve via env vars, never hardcode a username):**
-  - Python 3.13 (`numpy`, `PIL`, `pocketsphinx` installed): `"$env:LOCALAPPDATA\Programs\Python\Python313\python.exe"` in PowerShell (or `"${LOCALAPPDATA:-}/Programs/Python/Python313/python.exe"` in Git Bash; fallback `Python312` or `python3` on Linux/macOS).
-  - Git Bash (`setup.sh`, `fetch_basemap.sh`, `render_long.sh`): `C:\Program Files\Git\bin\bash.exe` (in Git Bash, prepend `$(cygpath -u "$LOCALAPPDATA")/Programs/Python/Python313` to `PATH` so `python` resolves cleanly).
-- Track progress in `02-videos/<style>/<slug>/STATUS.md` (`<style>` = `dossier | science | stickman3d | blocky | papercraft | toonworld`; tracks style, format, current stage, decisions, files) and `02-videos/STATUS.md`. Resume from it in a new chat.
-- **Skills (`.agents/skills/`)**:
-  - `studio-router` (style routing, format rules, Stage 7 YT/Reel publishing kit, adding new styles)
-  - `dossier-script`, `dossier-style`, `dossier-voice-sync`, `dossier-creative-toolkit`, `dossier-pipeline`
-  - `science-script`, `science-style`, `science-voice-sync`, `science-creative-toolkit`, `science-pipeline`
-  - `stickman3d-script`, `stickman3d-style`, `stickman3d-voice-sync`, `stickman3d-creative-toolkit`, `stickman3d-pipeline`
-  - `blocky-script`, `blocky-style`, `blocky-voice-sync`, `blocky-creative-toolkit`, `blocky-pipeline`
-  - `papercraft-script`, `papercraft-style`, `papercraft-voice-sync`, `papercraft-creative-toolkit`, `papercraft-pipeline`
-  - `toonworld-script`, `toonworld-style`, `toonworld-voice-sync`, `toonworld-creative-toolkit`, `toonworld-pipeline`
-- **Final Delivery (`99-exports/<style>/<slug>/`)**: Always deliver `<slug>.mp4`, `<slug>-voiceover-trimmed.mp3`, `<slug>-thumbnail.jpg` (eye-catchy cover/thumbnail rendered from the same style engine via a dedicated `<PascalSlug>Thumb` Remotion composition), `<slug>-credits.txt`, AND `<slug>-publish.md` (YouTube & Instagram Reels titles/captions, description, chapters/beats, hashtags, tags, pinned comment, cover concept — **plain copy-paste text ONLY inside all copyable fields: NO `*`, `` ` ``, or `\$` formatting characters**) inside `99-exports/<style>/<slug>/`. Keep temporary `.chunks/` during QA/inspection (using `render_long.sh` + `patch_video.sh` for fast shot patches) and only clean up `.chunks/` after QA flaws are listed in chat and the user gives the final green flag.
+Read `MASTER-PROMPT.md` first; it is the contract.
+
+- **Styles (Stage 0)**: `documentary-videos-studio` (`dossier`: archival, Dossier), `science-explainer-studio` (`science`: flat geometric), `stickman-3d-studio` (`stickman3d`: stickmen in 3D), `blocky-story-studio` (`blocky`: cube twists), `papercraft-studio` (`papercraft`: cardstock), `toon-world-studio` (`toonworld`: cutouts in 3D), `explainer-shorts-studio` (`explainer`: continuous cel-inked 3D explainers).
+- **Formats**: `16:9` (`1920x1080`) & `9:16` (`1080x1920`).
+- **Stage Gate**: 1 stage/turn, then STOP (`next`); build only after `"start"`.
+- **Language**: English/Roman Urdu, short & direct; code/comments English.
+- **Setup & Toolchain** (no WindowsApps stubs): Run `bash 00-setup/setup.sh` if `00-setup/SETUP-OK`/`ENV-REPORT.md` missing/changed. Python: `"$env:LOCALAPPDATA\Programs\Python\Python313\python.exe"` (PS) / `"${LOCALAPPDATA:-}/Programs/Python/Python313/python.exe"` (Bash; else `Python312`/`python3`). Git Bash: `C:\Program Files\Git\bin\bash.exe` (prepend `$(cygpath -u "$LOCALAPPDATA")/Programs/Python/Python313` to `PATH`).
+- **Tracking**: `02-videos/<style>/<slug>/STATUS.md` & `02-videos/STATUS.md`.
+- **Skills (`.agents/skills/`)**: `studio-router`, `dossier`, `science`, `stickman3d`, `blocky`, `papercraft`, `toonworld`, `explainer`.
+- **Delivery (`99-exports/<style>/<slug>/`)**: `<slug>.mp4`, `<slug>-voiceover-trimmed.mp3`, `<slug>-thumbnail.jpg` (`<PascalSlug>Thumb`), `<slug>-credits.txt`, `<slug>-publish.md` (YT/Reels plain copy-paste ONLY: NO `*`, `` ` ``, `\$`). Keep `.chunks/` until QA flaws listed & user approves.
 - Never claim to hear audio; never ship third-party footage/music.

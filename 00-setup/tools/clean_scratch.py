@@ -36,6 +36,9 @@ def main():
         chunks = os.path.join(exp_dir, ".chunks")
         if os.path.isdir(chunks):
             targets.append((chunks, dir_bytes(chunks)))
+        exp_qa_dir = os.path.join(exp_dir, "qa")
+        if os.path.isdir(exp_qa_dir):
+            targets.append((exp_qa_dir, dir_bytes(exp_qa_dir)))
         qa_dir = os.path.join(ROOT, "02-videos", style, slug, "qa")
         if os.path.isdir(qa_dir):
             targets.append((qa_dir, dir_bytes(qa_dir)))

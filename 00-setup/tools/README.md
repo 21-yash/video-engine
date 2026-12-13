@@ -1,11 +1,13 @@
 Tools (all CPU, procedural textures & synth SFX, zero API keys required):
 
 ## Shared Identical Tools (`00-setup/tools/`)
+- `studio.py`: optional unified CLI wrapper (`new`, `vo`, `mix`, `check`, `stills`, `render`, `qa`, `archive`) around the scripts below
 - `env_report.sh`, `bench_render.sh`: environment capabilities / render speed
 - `voice/trim.py`, `voice/align.py`: pause trimming, forced word alignment (`pocketsphinx`)
 - `contact_sheets.py`: QA frame sheets
 - `qa.py`: automated visual + staging + audio QA checks (`qa_report.json` + 2 fps contact sheet)
 - `render_long.sh`: chunked, resumable final render (run from `00-setup/engine/`)
+- `colab_render.py` & `colab_remotion_render.ipynb`: pack composition/assets (`studio.py colab-pack`), render on Google Colab GPU (via `colab-mcp` or browser), and unpack export (`studio.py colab-unpack`)
 
 ## Style-Specific Tools (kept separate per style)
 ### `00-setup/tools/dossier/` (`documentary-videos-studio`)
@@ -45,3 +47,10 @@ Tools (all CPU, procedural textures & synth SFX, zero API keys required):
 - `make_sfx_toonworld.py`: synthesized comedic/cinematic SFX (`public/toonworld/sfx`)
 - `mix.py`: stereo voiceover + panned SFX master (`-14 LUFS`, `-1 dBTP`)
 - `qa_sheet.mjs` / `qa.py`: keyframe contact sheets and automated QA checks
+
+### `00-setup/tools/explainer/` (`explainer-shorts-studio`)
+- `make_textures.py`: initializes `public/explainer` manifest (pegboard, hatch, tiles, brick, banknotes, grain render via Canvas2D in `materials.ts`)
+- `make_sfx_explainer.py`: synthesized crisp explainer SFX (`public/explainer/sfx`)
+- `mix.py`: voiceover + explainer SFX master (`-16 LUFS`, `-1.5 dBTP`, no music bed)
+- `validate_film.mjs`: static gate runner (hard cuts <=3 after 85%, scale ladder, label gaps, loop parity, originality)
+- `check_video.py`: post-render video cut, dead-second, and loop SSIM checker

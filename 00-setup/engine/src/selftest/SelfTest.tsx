@@ -59,6 +59,12 @@ import {
   PapercraftStage,
   WordTiming as PapercraftWordTiming,
 } from "../styles/papercraft/kit";
+import {
+  ExplainerFilmSpec,
+  ExplainerGate,
+  ExplainerStage,
+  WordTiming as ExplainerWordTiming,
+} from "../styles/explainer/kit";
 
 const DOSSIER_CAM: DK[] = [
   { t: 0, x: 960, y: 540, z: 1 },
@@ -550,5 +556,227 @@ export const SelfTestPapercraftShort: React.FC = () => (
       <PapercraftStage film={{ ...PAPERCRAFT_FILM, aspect: "9:16" }} />
     </PapercraftGate>
     <PapercraftCaptions words={SAMPLE_PAPERCRAFT_WORDS} film={PAPERCRAFT_FILM} />
+  </AbsoluteFill>
+);
+
+const EXPLAINER_FILM: ExplainerFilmSpec = {
+  slug: "selftest-explainer",
+  title: "Explainer Self Test",
+  structure: "A",
+  aspect: "16:9",
+  handle: "@studio",
+  loop: false,
+  cast: {
+    owner: {
+      role: "owner",
+      top: "#d6402f",
+      bottom: "#2f4f8a",
+      hair: "#5a3a24",
+      skin: "#e3b48a",
+    },
+    passer: {
+      role: "passerby",
+      top: "#3aa0e8",
+      bottom: "#2b3242",
+      hair: "#241726",
+      skin: "#8d5c54",
+    },
+  },
+  shots: [
+    {
+      id: "e01",
+      t0: 0,
+      t1: 2.0,
+      rung: "L1",
+      move: "push-in",
+      speedPctS: 10,
+      set: "diagram_wall",
+      camera: {
+        fromPos: [0.35, 2.3, 6.2],
+        toPos: [0.1, 2.0, 5.4],
+        fromLook: [0.05, 0.48, 0.4],
+        toLook: [0.05, 0.48, 0.4],
+        fov: 42,
+      },
+      props: [
+        {
+          id: "cart_main",
+          kind: "cartridge",
+          pos: [0, 0.39, 0.4],
+          rot: [0, 0.25, 0],
+          scale: 0.78,
+          splitAmt: 0.28,
+          glow: false,
+        },
+      ],
+    },
+    {
+      id: "e02",
+      t0: 2.0,
+      t1: 3.8,
+      rung: "L2",
+      move: "pull-back",
+      speedPctS: 12,
+      set: "diagram_wall",
+      camera: {
+        fromPos: [0.1, 2.2, 6.2],
+        toPos: [-0.15, 2.15, 7.2],
+        fromLook: [-0.25, 1.8, 0.2],
+        toLook: [-0.25, 1.8, 0.2],
+        fov: 42,
+      },
+      props: [
+        {
+          id: "pistol_cut",
+          kind: "pistol_cutaway",
+          pos: [0, 0.6, 0.2],
+          scale: 0.85,
+          slideBack: 0.32,
+          gaugeNorm: 0.88,
+        },
+      ],
+      particles: [
+        {
+          id: "gas_shot",
+          kind: "gas_orbs",
+          pos: [-0.08, 2.18, 0.42],
+          t0: 2.0,
+          t1: 3.8,
+          count: 14,
+          spread: 0.32,
+          dir: [1, 0, 0],
+        },
+      ],
+    },
+    {
+      id: "e03",
+      t0: 3.8,
+      t1: 5.5,
+      rung: "L1",
+      move: "travel",
+      speedPctS: 14,
+      hardCut: true,
+      set: "teal_street",
+      timeOfDay: "day",
+      camera: {
+        fromPos: [-2.6, 2.55, 7.4],
+        toPos: [-1.8, 2.4, 6.8],
+        fromLook: [-0.55, 1.65, -0.2],
+        toLook: [-0.45, 1.65, -0.2],
+        fov: 42,
+      },
+      props: [
+        {
+          id: "atm_main",
+          kind: "atm_housing",
+          pos: [-1.4, 0, 0.2],
+          rot: [0, 0.28, 0],
+          scale: 1.0,
+          cutaway: true,
+          screenText: "$60",
+          screenColor: "#1a5c3a",
+        },
+        {
+          id: "atm_inn",
+          kind: "machine_innards",
+          pos: [-1.4, 0, 0.2],
+          rot: [0, 0.28, 0],
+          scale: 1.0,
+        },
+      ],
+      actors: [
+        {
+          id: "owner",
+          pos: [-0.15, 0, 0.75],
+          rotY: -0.65,
+          pose: "hold_cash",
+          carryProp: "cash_fan",
+        },
+        {
+          id: "passer",
+          pos: [-3.4, 0, 1.25],
+          moveTo: [-2.4, 0, 1.15],
+          moveT0: 3.8,
+          moveT1: 5.4,
+          pose: "walk",
+        },
+      ],
+    },
+  ],
+  labels: [
+    {
+      id: "lb_bullet",
+      text: "BULLET",
+      category: "object",
+      t0: 0.2,
+      t1: 1.9,
+      posPct: [50, 22],
+      arrow: "down",
+      crossOutAt: 0.9,
+    },
+    {
+      id: "lb_atm",
+      text: "Dispenser",
+      category: "safety",
+      t0: 4.0,
+      t1: 5.4,
+      posPct: [50, 9],
+      sparkles: true,
+    },
+  ],
+  counters: [
+    {
+      id: "ct_psi",
+      steps: [
+        { t: 2.05, value: "16,200", color: "#f58a1f" },
+        { t: 2.55, value: "33,200", color: "#f58a1f" },
+        { t: 3.05, value: "34,000", color: "#e03a2f" },
+      ],
+      t1: 3.75,
+      unit: "PSI",
+      posPct: [50, 11],
+    },
+  ],
+  gauges: [],
+  icons: [
+    {
+      id: "ic_q",
+      type: "question",
+      t0: 2.2,
+      t1: 3.6,
+      posPct: [22, 34],
+      scale: 0.9,
+    },
+  ],
+};
+
+const SAMPLE_EXPLAINER_WORDS: ExplainerWordTiming[] = [
+  { word: "this", start: 0.05, end: 0.35 },
+  { word: "is", start: 0.35, end: 0.65 },
+  { word: "not", start: 0.65, end: 1.05 },
+  { word: "a", start: 1.05, end: 1.3 },
+  { word: "bullet", start: 1.3, end: 1.95 },
+  { word: "pressure", start: 2.05, end: 2.65 },
+  { word: "builds", start: 2.65, end: 3.15 },
+  { word: "fast", start: 3.15, end: 3.75 },
+  { word: "so", start: 3.85, end: 4.1 },
+  { word: "stack", start: 4.1, end: 4.55 },
+  { word: "the", start: 4.55, end: 4.8 },
+  { word: "bills", start: 4.8, end: 5.45 },
+];
+
+export const SelfTestExplainer: React.FC = () => (
+  <AbsoluteFill style={{ background: "#cab89a" }}>
+    <ExplainerGate shakes={[2.1]}>
+      <ExplainerStage film={EXPLAINER_FILM} />
+    </ExplainerGate>
+  </AbsoluteFill>
+);
+
+export const SelfTestExplainerShort: React.FC = () => (
+  <AbsoluteFill style={{ background: "#cab89a" }}>
+    <ExplainerGate shakes={[2.1]}>
+      <ExplainerStage film={{ ...EXPLAINER_FILM, aspect: "9:16" }} words={SAMPLE_EXPLAINER_WORDS} />
+    </ExplainerGate>
   </AbsoluteFill>
 );

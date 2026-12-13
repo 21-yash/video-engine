@@ -39,6 +39,8 @@ if [ -n "$PY" ]; then
   "$PY" "$S/tools/papercraft/make_textures.py" "$E/public/papercraft" --seed 41 || fail=1
   "$PY" "$S/tools/papercraft/make_sfx_papercraft.py" "$E/public/papercraft/sfx" | tail -1 || fail=1
   "$PY" "$S/tools/toonworld/make_sfx_toonworld.py" "$E/public/toonworld/sfx" | tail -1 || fail=1
+  "$PY" "$S/tools/explainer/make_textures.py" "$E/public/explainer" --seed 51 || fail=1
+  "$PY" "$S/tools/explainer/make_sfx_explainer.py" "$E/public/explainer/sfx" | tail -1 || fail=1
 fi
 
 say "5/7 environment report"
@@ -59,6 +61,8 @@ npx remotion still SelfTestBlocky "$ROOT/99-exports/_selftest/selftest-blocky.jp
 npx remotion still SelfTestBlockyShort "$ROOT/99-exports/_selftest/selftest-blocky-short.jpg" --frame=72 --log=error && echo "still -> 99-exports/_selftest/selftest-blocky-short.jpg" || fail=1
 npx remotion still SelfTestPapercraft "$ROOT/99-exports/_selftest/selftest-papercraft.jpg" --frame=75 --log=error && echo "still -> 99-exports/_selftest/selftest-papercraft.jpg" || fail=1
 npx remotion still SelfTestPapercraftShort "$ROOT/99-exports/_selftest/selftest-papercraft-short.jpg" --frame=75 --log=error && echo "still -> 99-exports/_selftest/selftest-papercraft-short.jpg" || fail=1
+npx remotion still SelfTestExplainer "$ROOT/99-exports/_selftest/selftest-explainer.jpg" --frame=45 --log=error && echo "still -> 99-exports/_selftest/selftest-explainer.jpg" || fail=1
+npx remotion still SelfTestExplainerShort "$ROOT/99-exports/_selftest/selftest-explainer-short.jpg" --frame=90 --log=error && echo "still -> 99-exports/_selftest/selftest-explainer-short.jpg" || fail=1
 t0=$(date +%s); npx remotion render SelfTestScience "$ROOT/99-exports/_selftest/selftest.mp4" --frames=0-59 --concurrency=2 --log=error || fail=1; t1=$(date +%s)
 if [ -n "$PY" ]; then
   SPF=$("$PY" -c "print(round(max(0.01, ($t1-$t0))/60,3))")

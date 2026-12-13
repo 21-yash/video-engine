@@ -48,6 +48,7 @@ try {
       scale,
       imageFormat: "jpeg",
       jpegQuality: 85,
+      timeoutInMilliseconds: 120000,
       puppeteerInstance: browser,
     });
     console.log(`rendered ${outPath}`);

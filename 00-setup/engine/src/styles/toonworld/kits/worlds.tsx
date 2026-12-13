@@ -634,12 +634,12 @@ export function buildToonWorld(id: ToonWorldId, tod: Tod, customText?: ToonWorld
     const wallMat = toonMat("#e8c49a");
     const mahogany = toonMat("#7a4a2c", { gloss: 0.25 });
     const trim = toonMat("#f5ead8");
-    const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.6, 10.2), wallMat);
-    wallL.position.set(-5.9, 2.3, 0);
+    const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.6, 18.0), wallMat);
+    wallL.position.set(-5.9, 2.3, 3.5);
     const wallR = wallL.clone();
     wallR.position.x = 5.9;
-    const dadoL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.05, 10.1), mahogany);
-    dadoL.position.set(-5.88, 0.52, 0);
+    const dadoL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.05, 17.8), mahogany);
+    dadoL.position.set(-5.88, 0.52, 3.5);
     const dadoR = dadoL.clone();
     dadoR.position.x = 5.88;
     const backPillarL = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.6, 0.3), wallMat);
@@ -652,11 +652,11 @@ export function buildToonWorld(id: ToonWorldId, tod: Tod, customText?: ToonWorld
     crown.position.set(0, 4.5, -4.85);
     const backSill = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.98, 0.38), mahogany);
     backSill.position.set(0, 0.49, -4.9);
-    // Enclosed plaster & coffered wood-beam ceiling
-    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.2, 10.6), toonMat("#f4e8d6"));
-    ceiling.position.set(0, 4.68, 0.2);
+    // Enclosed plaster & coffered wood-beam ceiling extending past wide camera pull-backs
+    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.22, 18.4), toonMat("#f4e8d6"));
+    ceiling.position.set(0, 4.68, 3.5);
     group.add(ceiling);
-    for (const bz of [-3.2, -0.8, 1.6]) {
+    for (const bz of [-3.2, -0.8, 1.6, 4.0, 6.4, 8.8]) {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.16, 0.24), mahogany);
       beam.position.set(0, 4.52, bz);
       group.add(beam);
@@ -721,21 +721,21 @@ export function buildToonWorld(id: ToonWorldId, tod: Tod, customText?: ToonWorld
     woodBack.position.set(0, 1.15, -5.06);
     const chairRail = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.12, 0.38), trim);
     chairRail.position.set(0, 2.32, -5.04);
-    const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.8, 10.6), plaster);
-    sideL.position.set(-6.15, 2.4, 0);
-    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.8, 10.6), plaster);
-    sideR.position.set(6.15, 2.4, 0);
-    const woodSideL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.3, 10.5), panelMat);
-    woodSideL.position.set(-6.11, 1.15, 0);
+    const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.8, 18.0), plaster);
+    sideL.position.set(-6.15, 2.4, 3.5);
+    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.8, 18.0), plaster);
+    sideR.position.set(6.15, 2.4, 3.5);
+    const woodSideL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.3, 17.8), panelMat);
+    woodSideL.position.set(-6.11, 1.15, 3.5);
     const woodSideR = woodSideL.clone();
     woodSideR.position.x = 6.11;
-    // Enclosed coffered Parliament ceiling + crown molding
-    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.22, 11.2), toonMat("#f2e3cc"));
-    ceiling.position.set(0, 4.85, 0.2);
+    // Enclosed coffered Parliament ceiling + crown molding extending past wide camera pull-backs
+    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.22, 18.6), toonMat("#f2e3cc"));
+    ceiling.position.set(0, 4.85, 3.5);
     const crownBack = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.16, 0.42), trim);
     crownBack.position.set(0, 4.72, -4.98);
     group.add(sideR, woodSideL, woodSideR, ceiling, crownBack);
-    for (const bz of [-3.4, -1.0, 1.4]) {
+    for (const bz of [-3.4, -1.0, 1.4, 3.8, 6.2, 8.6]) {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.18, 0.28), panelMat);
       beam.position.set(0, 4.68, bz);
       group.add(beam);

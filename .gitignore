@@ -1,5 +1,6 @@
 # Dependencies & build caches (reinstalled via bash 00-setup/setup.sh)
 node_modules/
+.remotion/
 00-setup/engine/node_modules/
 00-setup/engine/.remotion/
 00-setup/engine/build/

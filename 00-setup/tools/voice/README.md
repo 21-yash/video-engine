@@ -16,3 +16,9 @@ Because this studio workstation uses a dual-core CPU (`i5-6300U`, ~8 GB RAM, int
 3. Run the Persona Designer to create and save your Golden Anchor `.wav` clips (keep them in Google Drive or download them so your channel voice stays consistent across videos).
 4. Paste `script_spoken.txt`, generate beat-by-beat, re-roll any weak lines, and download `voiceover.wav`.
 5. Drop `voiceover.wav` into `02-videos/<style>/<slug>/` and continue Stage 6/7 locally with `trim.py` and `align.py`.
+
+## ElevenLabs Voice IDs (Generate Once Per Video)
+
+- **`science-explainer-studio` (`science`):** `Brady J - Engaging E-Learning Tutor` -> `eVbXsk380msCd98VvvmQ`
+- **`toon-world-studio` (`toonworld`):** `Alex - Upbeat, Energetic and Clear` -> `yl2ZDV1MzN4HbQJbMihG`
+- Use `eleven_turbo_v2_5` (`0.5x` credits/char), double-check `script_spoken.txt` beforehand, and generate **once** per video.
